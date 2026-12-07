@@ -9,7 +9,6 @@ import {
   Mail,
   MapPin,
   Menu,
-  MessageSquare,
   Phone,
   Scale,
   Users,
@@ -19,6 +18,10 @@ import founderImg from "./assets/founder.jpg";
 
 const firmName = "Arthur Kirk Dahms";
 const currentYear = new Date().getFullYear();
+const whatsappNumber = "14352197044";
+const whatsappTemplate =
+  "Hello Arthur Kirk Dahms, I would like to inquire about legal counsel.";
+
 const navItems = [
   { label: "Practice", href: "#practice" },
   { label: "The firm", href: "#firm" },
@@ -396,10 +399,10 @@ export default function App() {
           background: var(--burgundy); color: #fffefa;
           display: grid; place-items: center; border: 1px solid #d9b5bf;
           box-shadow: 0 8px 24px rgba(23,38,55,.24);
-          cursor: pointer; transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+          cursor: pointer; transition: transform .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease;
         }
         .am2-floating-chat:hover {
-          background: var(--navy); transform: translateY(-3px) scale(1.04);
+          background: var(--navy); border-color: #d9b5bf; transform: translateY(-3px) scale(1.04);
           box-shadow: 0 12px 28px rgba(23,38,55,.32);
         }
         @keyframes am2-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
@@ -678,7 +681,7 @@ export default function App() {
             <h2 className="am2-serif">Let us understand <em>what matters.</em></h2>
             <p>Share a brief outline so the firm can direct your enquiry to the right person.</p>
             <div className="am2-contact-details">
-              <a href="tel:+14252197044"><Phone size={15} /> +1 (425) 219-7044</a>
+              <a href="tel:+14352197044"><Phone size={15} /> +1 (435) 219-7044</a>
               <a href="mailto:counsel@dahmslaw.com"><Mail size={15} /> counsel@dahmslaw.com</a>
               <span><MapPin size={15} /> West Jordan, Utah</span>
             </div>
@@ -743,14 +746,23 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Floating Chat Icon */}
+      {/* Floating WhatsApp Button (Theme-Matched Burgundy & Navy) */}
       <a
-        href="#contact"
+        href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappTemplate)}`}
+        target="_blank"
+        rel="noopener noreferrer"
         className="am2-floating-chat"
-        aria-label="Direct message or contact counsel"
-        onClick={(e) => scrollToSection(e, "#contact")}
+        aria-label="Message Arthur Kirk Dahms on WhatsApp"
       >
-        <MessageSquare size={22} strokeWidth={1.75} />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.458 3.475 1.328 4.988L2 22l5.188-1.359a9.926 9.926 0 0 0 4.843 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.936 9.936 0 0 0 19.08 4.918 9.914 9.914 0 0 0 12.031 2zm5.82 14.28c-.246.692-1.428 1.324-1.977 1.406-.508.076-1.152.108-1.859-.117-.429-.136-.979-.318-1.685-.623-2.966-1.281-4.902-4.267-5.05-4.464-.148-.197-1.206-1.605-1.206-3.062 0-1.457.763-2.173 1.034-2.469.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.044.911 2.192.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.172.296.766 1.264 1.645 2.047 1.13 1.008 2.083 1.32 2.379 1.468.296.148.468.123.64-.074.172-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.172 1.406z" />
+        </svg>
       </a>
     </main>
   );
