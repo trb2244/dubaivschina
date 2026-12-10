@@ -14,10 +14,10 @@ import {
   X,
 } from "lucide-react";
 import founderImg from "./assets/founder.jpg";
-import landing1 from "./assets/landing1.jpg";
-import landing2 from "./assets/landing2.jpg";
-import landing3 from "./assets/landing3.jpg";
-import landing4 from "./assets/landing4.jpg";
+import landing1 from "./assets/landing1.webp";
+import landing2 from "./assets/landing2.webp";
+import landing3 from "./assets/landing3.webp";
+import landing4 from "./assets/landing4.webp";
 
 const firmName = "DAHMSLAW";
 const principalName = "Arthur Kirk Dahms";
@@ -138,27 +138,31 @@ export default function App() {
   const [previousHeadline, setPreviousHeadline] = useState(null);
   const [imagesReady, setImagesReady] = useState(false);
 
-  // Preload and decode all landing photos immediately so transitions never buffer
+  // Decode landing1 first at full bandwidth, then stagger slides 2-4 quietly
   useEffect(() => {
     let cancelled = false;
-    const sources = [landing1, landing2, landing3, landing4];
-    Promise.all(
-      sources.map(
-        (src) =>
-          new Promise((resolve) => {
-            const img = new Image();
-            img.src = src;
-            if (img.decode) {
-              img.decode().then(resolve).catch(resolve);
-            } else {
-              img.onload = resolve;
-              img.onerror = resolve;
-            }
-          }),
-      ),
-    ).then(() => {
-      if (!cancelled) setImagesReady(true);
-    });
+    const decodeImage = (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.src = src;
+        if (img.decode) {
+          img.decode().then(resolve).catch(resolve);
+        } else {
+          img.onload = resolve;
+          img.onerror = resolve;
+        }
+      });
+
+    (async () => {
+      await decodeImage(landing1);
+      if (cancelled) return;
+      for (const src of [landing2, landing3, landing4]) {
+        await decodeImage(src);
+        if (cancelled) return;
+      }
+      setImagesReady(true);
+    })();
+
     return () => {
       cancelled = true;
     };
