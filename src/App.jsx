@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
   Building2,
   FileText,
@@ -15,12 +14,44 @@ import {
   X,
 } from "lucide-react";
 import founderImg from "./assets/founder.jpg";
+import landing1 from "./assets/landing1.jpg";
+import landing2 from "./assets/landing2.jpg";
+import landing3 from "./assets/landing3.jpg";
+import landing4 from "./assets/landing4.jpg";
 
-const firmName = "Arthur Kirk Dahms";
+const firmName = "DAHMSLAW";
+const principalName = "Arthur Kirk Dahms";
 const currentYear = new Date().getFullYear();
 const whatsappNumber = "14352197044";
 const whatsappTemplate =
-  "Hello Arthur Kirk Dahms, I would like to inquire about legal counsel.";
+  "Hello DAHMSLAW, I would like to inquire about legal counsel.";
+
+const heroImages = [
+  {
+    image: landing1,
+    alt: "DAHMSLAW — Legal counsel in West Jordan, Utah",
+  },
+  {
+    image: landing2,
+    alt: "DAHMSLAW — Corporate and commercial advisory",
+  },
+  {
+    image: landing3,
+    alt: "DAHMSLAW — Courtroom advocacy and dispute resolution",
+  },
+  {
+    image: landing4,
+    alt: "DAHMSLAW — Private wealth and fiduciary stewardship",
+  },
+];
+
+const heroHeadlines = [
+  "Corporate Counsel",
+  "Dispute Litigation",
+  "Tax & Regulatory",
+  "Private Wealth",
+  "Commercial Strategy",
+];
 
 const navItems = [
   { label: "Practice", href: "#practice" },
@@ -28,6 +59,7 @@ const navItems = [
   { label: "Our approach", href: "#approach" },
   { label: "Contact", href: "#contact" },
 ];
+
 const practices = [
   {
     number: "01",
@@ -72,6 +104,7 @@ const practices = [
     icon: Scale,
   },
 ];
+
 const stages = [
   {
     number: "01",
@@ -99,9 +132,66 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [notice, setNotice] = useState("");
+  const [activeImage, setActiveImage] = useState(0);
+  const [previousImage, setPreviousImage] = useState(null);
+  const [activeHeadline, setActiveHeadline] = useState(0);
+  const [previousHeadline, setPreviousHeadline] = useState(null);
+  const [imagesReady, setImagesReady] = useState(false);
+
+  // Preload and decode all landing photos immediately so transitions never buffer
+  useEffect(() => {
+    let cancelled = false;
+    const sources = [landing1, landing2, landing3, landing4];
+    Promise.all(
+      sources.map(
+        (src) =>
+          new Promise((resolve) => {
+            const img = new Image();
+            img.src = src;
+            if (img.decode) {
+              img.decode().then(resolve).catch(resolve);
+            } else {
+              img.onload = resolve;
+              img.onerror = resolve;
+            }
+          }),
+      ),
+    ).then(() => {
+      if (!cancelled) setImagesReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Independent Timer 1: Background images crossfade slowly every 9s while zooming continuously
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !imagesReady) return;
+    const imageTimer = window.setInterval(() => {
+      setActiveImage((current) => {
+        setPreviousImage(current);
+        return (current + 1) % heroImages.length;
+      });
+    }, 9000);
+    return () => window.clearInterval(imageTimer);
+  }, [imagesReady]);
+
+  // Independent Timer 2: Rotating text changes every 3.4s, out of sync with the photos
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+    const textTimer = window.setInterval(() => {
+      setActiveHeadline((current) => {
+        setPreviousHeadline(current);
+        return (current + 1) % heroHeadlines.length;
+      });
+    }, 3400);
+    return () => window.clearInterval(textTimer);
+  }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 36);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,12 +200,13 @@ export default function App() {
       return () => window.removeEventListener("scroll", onScroll);
     }
     const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      }),
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }),
       { threshold: 0.12, rootMargin: "0px 0px -34px 0px" },
     );
     document.querySelectorAll(".am2-reveal").forEach((el) => observer.observe(el));
@@ -139,7 +230,7 @@ export default function App() {
     setMenuOpen(false);
     const element = document.querySelector(targetId);
     if (element) {
-      const headerOffset = 90;
+      const headerOffset = 84;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -183,20 +274,17 @@ export default function App() {
         .am2-page a { color: inherit; text-decoration: none; }
         .am2-page button, .am2-page input, .am2-page textarea, .am2-page select { font: inherit; }
         .am2-page button { color: inherit; }
-        
-        /* Smooth scroll margin so fixed header never covers section headlines */
+
         #home, #practice, #firm, #approach, #contact {
-          scroll-margin-top: 96px;
+          scroll-margin-top: 88px;
         }
-        
-        /* Large headlines font style (Lora, unitalicized) */
+
         .am2-page .am2-serif {
           font-family: "Lora", Georgia, serif !important;
           font-weight: 500;
           font-style: normal !important;
           letter-spacing: -.02em;
         }
-        .am2-hero h1 em,
         .am2-section-head h2 em,
         .am2-firm-copy h2 em,
         .am2-process-head h2 em,
@@ -206,65 +294,292 @@ export default function App() {
         }
 
         .am2-container { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
-        .am2-utility {
-          display: flex; justify-content: space-between; align-items: center; gap: 18px;
-          min-height: 34px; padding: 0 max(32px, calc((100% - 1180px) / 2));
-          background: var(--navy); color: #f5f4f0; font-size: 9px; letter-spacing: .11em;
-        }
-        .am2-utility span:last-child { color: #d6c3c8; }
+
+        /* Transparent Overlaid Header */
         .am2-header {
-          position: sticky; top: 0; z-index: 20; background: rgba(251,250,247,.95);
-          border-bottom: 1px solid transparent; backdrop-filter: blur(12px);
-          transition: border-color .3s ease, box-shadow .3s ease, background .3s ease;
+          position: fixed; top: 0; right: 0; left: 0; z-index: 30;
+          background: linear-gradient(180deg, rgba(14,27,41,.68) 0%, rgba(14,27,41,0) 100%);
+          border-bottom: 1px solid rgba(255,254,250,.14);
+          transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
         }
         .am2-page.has-scrolled .am2-header {
-          border-color: var(--line); background: rgba(251,250,247,.98);
-          box-shadow: 0 8px 24px rgba(23,38,55,.05);
+          background: rgba(23,43,64,.96);
+          border-bottom-color: rgba(217,181,191,.22);
+          backdrop-filter: blur(12px);
+          box-shadow: 0 10px 28px rgba(12,24,38,.22);
         }
-        .am2-nav { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
-        .am2-brand { display: inline-flex; align-items: center; gap: 13px; flex-shrink: 0; cursor: pointer; }
-        .am2-brand-mark {
-          width: 40px; height: 40px; display: grid; place-items: center; color: var(--burgundy);
-          border: 1px solid #c9aeb6; border-radius: 50%;
+        .am2-nav { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
+
+        /* Unified Two-Tone Architectural Wordmark (Navbar, Hero Center & Footer) */
+        .am2-brand {
+          display: inline-flex; align-items: center; flex-shrink: 0; cursor: pointer;
+          padding: 6px 0;
         }
-        .am2-brand-name { display: block; font-family: "Cinzel", Georgia, serif; font-size: 12px; letter-spacing: .095em; }
-        .am2-brand-caption { display: block; margin-top: 4px; color: var(--muted); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; }
-        .am2-links { display: flex; align-items: center; gap: clamp(18px, 3vw, 40px); }
-        .am2-links a { position: relative; padding: 10px 0; color: #354451; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; cursor: pointer; }
-        .am2-links a::after { position: absolute; right: 0; bottom: 4px; left: 0; height: 1px; background: var(--burgundy); content: ""; transform: scaleX(0); transform-origin: right; transition: transform .28s ease; }
+        .am2-wordmark {
+          display: inline-flex;
+          align-items: center;
+          gap: 11px;
+          line-height: 1;
+          text-transform: uppercase;
+        }
+        .am2-wordmark-dahms {
+          font-family: "Cinzel", Georgia, serif;
+          font-size: 20px;
+          font-weight: 700;
+          letter-spacing: .24em;
+          color: #fffefa;
+        }
+        .am2-wordmark-sep {
+          width: 1px;
+          height: 16px;
+          background: linear-gradient(180deg, transparent, #d9b5bf, transparent);
+          transform: rotate(16deg);
+        }
+        .am2-wordmark-law {
+          font-family: "Plus Jakarta Sans", sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: .34em;
+          color: #e2c5cc;
+          padding: 4px 8px 4px 10px;
+          border: 1px solid rgba(226,197,204,.42);
+          background: rgba(119,54,74,.38);
+        }
+
+        /* Hero Center Scale of the Exact Same Wordmark */
+        .am2-hero-brand-wrap {
+          margin: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .am2-wordmark--hero {
+          gap: 16px;
+        }
+        .am2-wordmark--hero .am2-wordmark-dahms {
+          font-size: clamp(32px, 4.6vw, 54px);
+          letter-spacing: .24em;
+        }
+        .am2-wordmark--hero .am2-wordmark-sep {
+          height: clamp(24px, 3.4vw, 38px);
+        }
+        .am2-wordmark--hero .am2-wordmark-law {
+          font-size: clamp(19px, 2.6vw, 30px);
+          letter-spacing: .34em;
+          padding: 7px 14px 7px 18px;
+        }
+
+        .am2-links { display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); }
+        .am2-links a {
+          position: relative; padding: 10px 0; color: rgba(255,254,250,.9);
+          font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+          transition: color .2s ease;
+        }
+        .am2-links a:hover { color: #fffefa; }
+        .am2-links a::after {
+          position: absolute; right: 0; bottom: 4px; left: 0; height: 1px;
+          background: #dfc6cc; content: ""; transform: scaleX(0); transform-origin: right; transition: transform .28s ease;
+        }
         .am2-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
         .am2-button {
-          min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 13px;
+          min-height: 45px; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
           padding: 0 19px; border: 1px solid var(--burgundy); background: var(--burgundy); color: white !important;
-          font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-          transition: background .22s ease, color .22s ease, transform .22s ease; cursor: pointer;
+          font-size: 9px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
+          transition: background .22s ease, color .22s ease, border-color .22s ease, transform .22s ease; cursor: pointer;
         }
         .am2-button:hover { background: transparent; color: var(--burgundy) !important; transform: translateY(-2px); }
         .am2-button svg { transition: transform .22s ease; }
         .am2-button:hover svg { transform: translate(2px,-2px); }
-        .am2-menu-button { display: none; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); background: transparent; cursor: pointer; }
-        .am2-mobile-nav { display: none; }
-        .am2-hero {
-          min-height: min(700px, calc(100svh - 114px)); position: relative; display: flex; align-items: center;
-          background-image: linear-gradient(90deg, rgba(15,31,47,.82) 0%, rgba(20,38,55,.65) 43%, rgba(20,38,55,.08) 100%), linear-gradient(0deg, rgba(14,29,43,.22), transparent 55%), url("/images/accra-courthouse-hero.jpg");
-          background-size: cover; background-position: center 48%; color: #fffefa;
+
+        .am2-header .am2-button {
+          border-color: rgba(255,254,250,.45);
+          background: rgba(119,54,74,.88);
+          color: #fffefa !important;
         }
-        .am2-hero::after { position: absolute; inset: 0; border-bottom: 5px solid var(--burgundy); content: ""; pointer-events: none; opacity: .86; }
-        .am2-hero-inner { position: relative; z-index: 1; padding-top: 68px; padding-bottom: 78px; }
+        .am2-header .am2-button:hover {
+          background: #fffefa;
+          border-color: #fffefa;
+          color: var(--navy) !important;
+        }
+
+        .am2-menu-button {
+          display: none; width: 44px; height: 44px; place-items: center;
+          border: 1px solid rgba(255,254,250,.3); background: transparent; color: #fffefa; cursor: pointer;
+        }
+        .am2-mobile-nav { display: none; }
+
+        /* Full-Screen Hero: Perpetual Linear Zoom Motion & Masked Push-Down Text Slot */
+        .am2-hero {
+          min-height: 100svh; position: relative; display: flex; align-items: center;
+          background: #102133; color: #fffefa; overflow: hidden;
+        }
+        .am2-hero::after {
+          position: absolute; inset: 0; border-bottom: 5px solid var(--burgundy);
+          content: ""; pointer-events: none; opacity: .9; z-index: 4;
+        }
+        .am2-hero-slides {
+          position: absolute; inset: 0; z-index: 0;
+        }
+        @keyframes am2-kenburns-perpetual {
+          0% {
+            transform: scale(1.16);
+          }
+          100% {
+            transform: scale(1.0);
+          }
+        }
+        .am2-hero-slide {
+          position: absolute; inset: 0; opacity: 0; z-index: 0;
+          transition: opacity 2s ease-in-out;
+          will-change: opacity;
+        }
+        .am2-hero-slide.is-previous {
+          opacity: 0; z-index: 1;
+        }
+        .am2-hero-slide.is-active {
+          opacity: 1; z-index: 2;
+        }
+        .am2-hero-slide img {
+          width: 100%; height: 100%; object-fit: cover; object-position: center 45%;
+          display: block;
+          transform: scale(1.16);
+          will-change: transform;
+        }
+        .am2-hero-slide.is-active img,
+        .am2-hero-slide.is-previous img {
+          animation: am2-kenburns-perpetual 13s linear forwards;
+        }
+        .am2-hero-overlay {
+          position: absolute; inset: 0; z-index: 2; pointer-events: none;
+          background:
+            radial-gradient(circle at 50% 48%, rgba(13,27,42,.56) 0%, rgba(13,27,42,.84) 100%),
+            linear-gradient(180deg, rgba(12,24,38,.42) 0%, rgba(12,24,38,.18) 45%, rgba(12,24,38,.58) 100%);
+        }
+        .am2-hero-inner {
+          position: relative; z-index: 3; padding-top: 120px; padding-bottom: 108px; width: 100%;
+          display: flex; justify-content: center; text-align: center;
+        }
+        .am2-hero-content {
+          max-width: 820px;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+
+        /* Masked Vertical Push-Down Slot (Incoming pushes current down and replaces it) */
+        .am2-hero-rotator {
+          position: relative;
+          width: 100%;
+          height: clamp(44px, 5.2vw, 62px);
+          margin: 16px 0 22px;
+          display: grid;
+          place-items: center;
+          overflow: hidden;
+        }
+        .am2-hero-rotator-item {
+          grid-area: 1 / 1;
+          margin: 0;
+          font-family: "Lora", Georgia, serif;
+          font-weight: 500;
+          font-size: clamp(26px, 3.6vw, 46px);
+          line-height: 1.15;
+          letter-spacing: -.015em;
+          color: #fffefa;
+          opacity: 0;
+          transform: translateY(-115%);
+          pointer-events: none;
+          will-change: transform, opacity;
+        }
+        .am2-hero-rotator-item.is-active {
+          opacity: 1;
+          transform: translateY(0);
+          transition:
+            transform .72s cubic-bezier(.22, 1, .36, 1),
+            opacity .52s ease;
+          pointer-events: auto;
+        }
+        .am2-hero-rotator-item.is-exiting {
+          opacity: 0;
+          transform: translateY(115%);
+          transition:
+            transform .72s cubic-bezier(.22, 1, .36, 1),
+            opacity .48s ease;
+        }
+
+        .am2-hero-copy {
+          max-width: 600px;
+          margin: 0 auto;
+          color: rgba(255,254,250,.88);
+          font-size: 13.5px;
+          line-height: 1.8;
+          letter-spacing: .01em;
+        }
+
+        .am2-hero-actions {
+          margin-top: 32px;
+          display: flex;
+          justify-content: center;
+        }
+        .am2-hero-cta {
+          min-height: 48px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          padding: 0 26px;
+          border: 1px solid rgba(226,197,204,.65);
+          background: rgba(15,31,47,.32);
+          color: #fffefa !important;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: .16em;
+          text-transform: uppercase;
+          backdrop-filter: blur(4px);
+          transition: background .28s ease, border-color .28s ease, color .28s ease, transform .28s ease;
+          cursor: pointer;
+        }
+        .am2-hero-cta:hover {
+          background: var(--burgundy);
+          border-color: #e2c5cc;
+          transform: translateY(-2px);
+        }
+        .am2-hero-cta svg {
+          color: #e2c5cc;
+          transition: transform .25s ease;
+        }
+        .am2-hero-cta:hover svg {
+          transform: translate(2px, -2px);
+        }
+
+        /* Hero bottom bar */
+        .am2-hero-bar {
+          position: absolute; right: 0; bottom: 26px; left: 0; z-index: 3; pointer-events: none;
+        }
+        .am2-hero-bar-inner {
+          display: flex; align-items: center; justify-content: space-between; gap: 20px;
+        }
+        .am2-slide-dots {
+          display: flex; align-items: center; gap: 8px;
+        }
+        .am2-slide-dot {
+          width: 24px; height: 2px;
+          background: rgba(255,254,250,.28);
+          transition: background .4s ease, width .4s ease;
+        }
+        .am2-slide-dot.is-active {
+          width: 44px; background: #e2c5cc;
+        }
+        .am2-hero-bottom {
+          display: flex; align-items: center; gap: 10px;
+          color: rgba(255,255,255,.84); font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase;
+        }
+        .am2-hero-bottom svg { color: #e2c5cc; }
+
         .am2-kicker { display: inline-flex; align-items: center; gap: 12px; color: #dfc6cc; font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
         .am2-kicker::before { width: 29px; height: 1px; background: currentColor; content: ""; }
-        .am2-hero h1 { max-width: 800px; margin: 22px 0 22px; font-size: clamp(54px, 7.5vw, 96px); line-height: .98; letter-spacing: -.035em; }
-        .am2-hero h1 em { color: #e2c5cc; }
-        .am2-hero-copy { max-width: 495px; margin: 0; color: rgba(255,254,250,.87); font-size: 13px; line-height: 1.95; }
-        .am2-hero-actions { display: flex; align-items: center; gap: 27px; margin-top: 30px; }
-        .am2-hero .am2-button { border-color: #f6f2ec; background: #f6f2ec; color: var(--navy) !important; }
-        .am2-hero .am2-button:hover { color: white !important; border-color: white; background: transparent; }
-        .am2-inline-link { display: inline-flex; align-items: center; gap: 9px; color: white; font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; cursor: pointer; }
-        .am2-inline-link svg { color: #e0bdc6; transition: transform .2s ease; }
-        .am2-inline-link:hover svg { transform: translateX(4px); }
-        .am2-hero-bottom { position: absolute; right: max(32px, calc((100% - 1180px)/2)); bottom: 25px; z-index: 2; display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.82); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; }
-        .am2-hero-bottom svg { color: #e2c5cc; }
-        .am2-hero-content { animation: am2-rise .8s cubic-bezier(.2,.8,.2,1) both; }
+
         .am2-intro { padding: 30px 0; background: var(--white); border-bottom: 1px solid var(--line); }
         .am2-intro-inner { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
         .am2-intro p { max-width: 830px; margin: 0; font-size: clamp(19px, 2.2vw, 27px); line-height: 1.4; }
@@ -278,7 +593,7 @@ export default function App() {
         .am2-section-head h2 em, .am2-firm-copy h2 em, .am2-process-head h2 em, .am2-contact-copy h2 em { color: var(--burgundy); }
         .am2-section-head > p { max-width: 520px; margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.9; }
         .am2-practice-layout { display: grid; grid-template-columns: .74fr 1.26fr; gap: 78px; margin-top: 58px; }
-        .am2-aside { position: sticky; top: 122px; align-self: start; }
+        .am2-aside { position: sticky; top: 116px; align-self: start; }
         .am2-aside p { max-width: 260px; color: var(--muted); font-size: 12px; line-height: 1.95; }
         .am2-aside-note { margin-top: 34px; padding-top: 17px; border-top: 1px solid var(--line); color: var(--blue); font-size: 9px; letter-spacing: .13em; line-height: 1.8; text-transform: uppercase; }
         .am2-practice-list { border-top: 1px solid var(--line); }
@@ -383,16 +698,82 @@ export default function App() {
         .am2-form .am2-button { justify-self: start; cursor: pointer; }
         .am2-form-note { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.75; }
         .am2-form-status { min-height: 14px; margin: 0; color: var(--burgundy); font-size: 10px; }
-        .am2-footer { padding: 26px 0; background: #102236; color: #d4dce0; }
-        .am2-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
-        .am2-footer-brand { display: flex; align-items: center; gap: 10px; color: var(--white); cursor: pointer; }
-        .am2-footer-brand svg { color: #d9b5bf; }
-        .am2-footer-brand span { font-family: "Cinzel", Georgia, serif; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
-        .am2-footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
-        .am2-footer-nav a, .am2-copyright { color: #b6c0c6; font-size: 8px; letter-spacing: .08em; cursor: pointer; }
-        .am2-footer-nav a:hover { color: white; }
+
+        /* Structured Multi-Column Footer with Quick Links */
+        .am2-footer {
+          padding: 68px 0 32px;
+          background: #102236;
+          color: #d4dce0;
+          border-top: 3px solid var(--burgundy);
+        }
+        .am2-footer-grid {
+          display: grid;
+          grid-template-columns: 1.35fr .75fr 1fr .95fr;
+          gap: 44px;
+          padding-bottom: 46px;
+          border-bottom: 1px solid rgba(255,255,255,.14);
+        }
+        .am2-footer-wordmark {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          cursor: pointer;
+        }
+        .am2-footer-tagline {
+          max-width: 300px;
+          margin: 16px 0 0;
+          color: #b6c0c6;
+          font-size: 11px;
+          line-height: 1.85;
+        }
+        .am2-footer-col h4 {
+          margin: 0 0 16px;
+          color: #d9b5bf;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: .16em;
+          text-transform: uppercase;
+        }
+        .am2-footer-list {
+          display: grid;
+          gap: 11px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .am2-footer-list a,
+        .am2-footer-list span {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          color: #cfd7dc;
+          font-size: 10.5px;
+          line-height: 1.6;
+          transition: color .2s ease, transform .2s ease;
+          cursor: pointer;
+        }
+        .am2-footer-list a:hover {
+          color: #fffefa;
+          transform: translateX(3px);
+        }
+        .am2-footer-list svg {
+          color: #d9b5bf;
+          flex-shrink: 0;
+        }
+        .am2-footer-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          padding-top: 24px;
+          color: #9ba7ae;
+          font-size: 9px;
+          letter-spacing: .08em;
+        }
+
         .am2-reveal { opacity: 0; transform: translateY(17px); transition: opacity .65s ease, transform .65s cubic-bezier(.22,1,.36,1); }
         .am2-reveal.is-visible { opacity: 1; transform: translateY(0); }
+
         .am2-floating-chat {
           position: fixed; right: 26px; bottom: 26px; z-index: 50;
           width: 52px; height: 52px; border-radius: 50%;
@@ -405,29 +786,42 @@ export default function App() {
           background: var(--navy); border-color: #d9b5bf; transform: translateY(-3px) scale(1.04);
           box-shadow: 0 12px 28px rgba(23,38,55,.32);
         }
-        @keyframes am2-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
         @media (max-width: 980px) {
           .am2-practice-layout { gap: 42px; grid-template-columns: .62fr 1.38fr; }
           .am2-practice-row { grid-template-columns: 30px 24px minmax(130px,.9fr) minmax(145px,1.1fr) 14px; gap: 11px; }
           .am2-firm-layout { gap: 44px; }
           .am2-contact-panel { gap: 42px; padding: 44px; }
+          .am2-footer-grid { grid-template-columns: 1fr 1fr; gap: 34px; }
         }
         @media (max-width: 760px) {
           .am2-container { width: min(calc(100% - 40px), 600px); }
-          .am2-utility { justify-content: center; text-align: center; min-height: 30px; padding-inline: 20px; font-size: 8px; }
-          .am2-utility span:last-child { display: none; }
-          .am2-nav { min-height: 70px; }
+          .am2-nav { min-height: 74px; }
+          .am2-wordmark-dahms { font-size: 16px; letter-spacing: .2em; }
+          .am2-wordmark-law { font-size: 11px; letter-spacing: .28em; padding: 3px 6px 3px 8px; }
           .am2-links, .am2-nav > .am2-button { display: none; }
           .am2-menu-button { display: grid; }
-          .am2-mobile-nav { position: absolute; top: 100%; right: 0; left: 0; display: grid; gap: 0; padding: 4px 20px 20px; border-bottom: 1px solid var(--line); background: var(--white); box-shadow: 0 14px 20px rgba(23,38,55,.08); }
-          .am2-mobile-nav a:not(.am2-button) { padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+          .am2-mobile-nav {
+            position: absolute; top: 100%; right: 0; left: 0; display: grid; gap: 0;
+            padding: 6px 20px 22px; border-bottom: 1px solid rgba(217,181,191,.24);
+            background: rgba(23,43,64,.98); color: #fffefa;
+            box-shadow: 0 16px 28px rgba(12,24,38,.28);
+          }
+          .am2-mobile-nav a:not(.am2-button) {
+            padding: 15px 0; border-bottom: 1px solid rgba(255,254,250,.14);
+            font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+          }
           .am2-mobile-nav .am2-button { margin-top: 16px; }
-          .am2-hero { min-height: 660px; min-height: min(760px, calc(100svh - 100px)); align-items: center; background-position: 58% center; }
-          .am2-hero::before { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,31,47,.76), rgba(15,31,47,.48) 75%, rgba(15,31,47,.25)); content: ""; }
-          .am2-hero-inner { padding-top: 58px; padding-bottom: 75px; }
-          .am2-hero h1 { font-size: clamp(48px, 11vw, 76px); }
-          .am2-hero-copy { font-size: 12px; }
-          .am2-hero-bottom { right: 20px; bottom: 19px; }
+          .am2-hero { min-height: 100svh; }
+          .am2-hero-inner { padding-top: 112px; padding-bottom: 96px; }
+          .am2-wordmark--hero { gap: 11px; }
+          .am2-wordmark--hero .am2-wordmark-dahms { font-size: clamp(24px, 7vw, 38px); letter-spacing: .2em; }
+          .am2-wordmark--hero .am2-wordmark-sep { height: 22px; }
+          .am2-wordmark--hero .am2-wordmark-law { font-size: clamp(14px, 4vw, 22px); letter-spacing: .28em; padding: 5px 10px 5px 12px; }
+          .am2-hero-rotator { height: 42px; margin: 12px 0 18px; }
+          .am2-hero-rotator-item { font-size: clamp(22px, 6vw, 34px); }
+          .am2-hero-copy { font-size: 12.5px; }
+          .am2-hero-bottom { display: none; }
           .am2-intro { padding: 23px 0; }
           .am2-section { padding: 76px 0; }
           .am2-practice-layout { grid-template-columns: 1fr; gap: 25px; margin-top: 40px; }
@@ -447,17 +841,12 @@ export default function App() {
           .am2-stage:nth-child(3) { padding-left: 0; border-left: 0; }
           .am2-contact { padding: 60px 0; }
           .am2-contact-panel { grid-template-columns: 1fr; gap: 36px; padding: 31px 24px; }
-          .am2-footer-inner { flex-direction: column; text-align: center; }
-          .am2-footer-nav { gap: 15px; }
+          .am2-footer-grid { grid-template-columns: 1fr; gap: 28px; }
+          .am2-footer-bottom { flex-direction: column; text-align: center; }
           .am2-floating-chat { right: 18px; bottom: 18px; width: 46px; height: 46px; }
         }
         @media (max-width: 430px) {
           .am2-container { width: calc(100% - 36px); }
-          .am2-brand-name { font-size: 10px; }
-          .am2-brand-caption { font-size: 7px; }
-          .am2-hero { min-height: 620px; }
-          .am2-hero h1 { font-size: 46px; }
-          .am2-hero-actions { align-items: flex-start; flex-direction: column; gap: 18px; }
           .am2-intro-inner { align-items: flex-start; }
           .am2-intro-mark { width: 23px; margin-top: 3px; }
           .am2-practice-row { grid-template-columns: 23px 20px minmax(0,1fr) 13px; gap: 8px; }
@@ -472,15 +861,16 @@ export default function App() {
           .am2-form-row { grid-template-columns: 1fr; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .am2-page *, .am2-page *::before, .am2-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-          .am2-reveal { opacity: 1; transform: none; }
+          .am2-page *, .am2-page *::before, .am2-page *::after {
+            scroll-behavior: auto !important; animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+          }
+          .am2-reveal { opacity: 1 !important; transform: none !important; }
+          .am2-hero-slide img { transform: scale(1) !important; }
         }
       `}</style>
 
-      <div className="am2-utility">
-        <span>Independent counsel · West Jordan, Utah</span>
-        <span>For business leaders &amp; families</span>
-      </div>
+      {/* Transparent Overlaid Header */}
       <header className="am2-header">
         <div className="am2-container am2-nav">
           <a
@@ -489,10 +879,10 @@ export default function App() {
             aria-label={`${firmName} home`}
             onClick={(e) => scrollToSection(e, "#home")}
           >
-            <span className="am2-brand-mark"><Scale size={19} strokeWidth={1.4} /></span>
-            <span>
-              <span className="am2-brand-name">{firmName}</span>
-              <span className="am2-brand-caption">Counsel · Advocacy · Trust</span>
+            <span className="am2-wordmark">
+              <span className="am2-wordmark-dahms">DAHMS</span>
+              <span className="am2-wordmark-sep" aria-hidden="true" />
+              <span className="am2-wordmark-law">LAW</span>
             </span>
           </a>
           <nav className="am2-links" aria-label="Main navigation">
@@ -546,36 +936,95 @@ export default function App() {
         </div>
       </header>
 
-      <section className="am2-hero" id="home" aria-label="Welcome to Arthur Kirk Dahms">
+      {/* Full-Screen Hero Slideshow */}
+      <section className="am2-hero" id="home" aria-label="Welcome to DAHMSLAW">
+        <div className="am2-hero-slides" aria-hidden="true">
+          {heroImages.map((slide, index) => {
+            const isActive = index === activeImage;
+            const isPrevious = index === previousImage && previousImage !== activeImage;
+            return (
+              <div
+                key={slide.alt}
+                className={`am2-hero-slide${isActive ? " is-active" : ""}${isPrevious ? " is-previous" : ""}`}
+              >
+                <img
+                  key={isActive ? `${slide.alt}-active` : slide.alt}
+                  src={slide.image}
+                  alt={slide.alt}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  fetchPriority={index === 0 ? "high" : "low"}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div className="am2-hero-overlay" aria-hidden="true" />
+
         <div className="am2-container am2-hero-inner">
           <div className="am2-hero-content">
-            <span className="am2-kicker">A law firm in West Jordan, Utah</span>
-            <h1 className="am2-serif">Welcome to<br /><em>Arthur Kirk Dahms.</em></h1>
-            <p className="am2-hero-copy">Strategic counsel, measured advocacy, and partner-led guidance for decisions that shape businesses and families.</p>
+            <h1 className="am2-hero-brand-wrap">
+              <span className="am2-wordmark am2-wordmark--hero">
+                <span className="am2-wordmark-dahms">DAHMS</span>
+                <span className="am2-wordmark-sep" aria-hidden="true" />
+                <span className="am2-wordmark-law">LAW</span>
+              </span>
+            </h1>
+
+            <div className="am2-hero-rotator" aria-live="polite">
+              {heroHeadlines.map((headline, index) => {
+                const isActive = index === activeHeadline;
+                const isExiting = index === previousHeadline && previousHeadline !== activeHeadline;
+                return (
+                  <p
+                    key={headline}
+                    className={`am2-hero-rotator-item${isActive ? " is-active" : ""}${isExiting ? " is-exiting" : ""}`}
+                    aria-hidden={!isActive}
+                  >
+                    {headline}
+                  </p>
+                );
+              })}
+            </div>
+
+            <p className="am2-hero-copy">
+              Strategic legal counsel and partner-led advocacy for businesses and families in Utah.
+            </p>
+
             <div className="am2-hero-actions">
               <a
-                className="am2-button"
+                className="am2-hero-cta"
                 href="#contact"
                 onClick={(e) => scrollToSection(e, "#contact")}
               >
-                Speak with counsel <ArrowUpRight size={14} />
-              </a>
-              <a
-                className="am2-inline-link"
-                href="#practice"
-                onClick={(e) => scrollToSection(e, "#practice")}
-              >
-                Explore our practice <ArrowRight size={14} />
+                Book a Consultation <ArrowUpRight size={15} />
               </a>
             </div>
           </div>
         </div>
-        <div className="am2-hero-bottom"><MapPin size={13} /> West Jordan, Utah <span aria-hidden="true">·</span> Redwood Road</div>
+
+        <div className="am2-hero-bar" aria-hidden="true">
+          <div className="am2-container am2-hero-bar-inner">
+            <div className="am2-slide-dots">
+              {heroImages.map((slide, index) => (
+                <span
+                  key={slide.alt}
+                  className={`am2-slide-dot${index === activeImage ? " is-active" : ""}`}
+                />
+              ))}
+            </div>
+            <div className="am2-hero-bottom">
+              <MapPin size={13} /> West Jordan, Utah <span>·</span> Redwood Road
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="am2-intro" aria-label="Our counsel">
         <div className="am2-container am2-intro-inner">
-          <p className="am2-serif">Clear thinking and careful representation, guided by <em>what matters most to you.</em></p>
+          <p className="am2-serif">
+            Clear thinking and careful representation, guided by <em>what matters most to you.</em>
+          </p>
           <Scale className="am2-intro-mark" size={30} strokeWidth={1.2} />
         </div>
       </section>
@@ -583,14 +1032,28 @@ export default function App() {
       <section className="am2-section" id="practice">
         <div className="am2-container">
           <div className="am2-section-head am2-reveal">
-            <span className="am2-kicker" style={{ color: "var(--burgundy)" }}>Practice areas</span>
-            <h2 className="am2-serif">The right counsel, <em>for the matter at hand.</em></h2>
-            <p>Our work spans business, disputes, property, private wealth, and the regulatory questions that connect them.</p>
+            <span className="am2-kicker" style={{ color: "var(--burgundy)" }}>
+              Practice areas
+            </span>
+            <h2 className="am2-serif">
+              The right counsel, <em>for the matter at hand.</em>
+            </h2>
+            <p>
+              Our work spans business, disputes, property, private wealth, and the regulatory
+              questions that connect them.
+            </p>
           </div>
           <div className="am2-practice-layout">
             <aside className="am2-aside am2-reveal">
-              <p>We bring a considered, partner-led perspective to matters where sound judgment and discretion are essential.</p>
-              <div className="am2-aside-note">Six areas of counsel<br />One direct point of contact</div>
+              <p>
+                We bring a considered, partner-led perspective to matters where sound judgment and
+                discretion are essential.
+              </p>
+              <div className="am2-aside-note">
+                Six areas of counsel
+                <br />
+                One direct point of contact
+              </div>
             </aside>
             <div className="am2-practice-list">
               {practices.map((practice, index) => {
@@ -620,23 +1083,30 @@ export default function App() {
         <div className="am2-container am2-firm-layout">
           <div className="am2-firm-frame am2-reveal">
             <div className="am2-firm-img-wrap">
-              <img
-                src={founderImg}
-                alt="Arthur Kirk Dahms"
-              />
+              <img src={founderImg} alt={principalName} />
             </div>
             <div className="am2-firm-meta">
-              <h3 className="am2-firm-name">Arthur Kirk Dahms</h3>
+              <h3 className="am2-firm-name">{principalName}</h3>
               <span className="am2-firm-role">Principal &amp; Managing Counsel</span>
               <p className="am2-firm-bio">
-                Admitted to practice across Utah state and federal courts, Arthur Kirk Dahms provides direct, partner-led stewardship in corporate governance, tax controversy, and commercial dispute resolution.
+                Admitted to practice across Utah state and federal courts, {principalName} provides
+                direct, partner-led stewardship in corporate governance, tax controversy, and
+                commercial dispute resolution.
               </p>
             </div>
           </div>
           <div className="am2-firm-copy am2-reveal">
             <span className="am2-kicker">The firm</span>
-            <h2 className="am2-serif">Sound judgment.<br /><em>Personal counsel.</em></h2>
-            <p>Founded on the belief that superior legal counsel pairs deep statutory knowledge with candid commercial pragmatism, Arthur Kirk Dahms serves leaders, institutions, and families facing defining milestones.</p>
+            <h2 className="am2-serif">
+              Sound judgment.
+              <br />
+              <em>Personal counsel.</em>
+            </h2>
+            <p>
+              Founded on the belief that superior legal counsel pairs deep statutory knowledge with
+              candid commercial pragmatism, {firmName} serves leaders, institutions, and families
+              facing defining milestones.
+            </p>
             <div className="am2-firm-points">
               <div className="am2-firm-point">Direct partner stewardship through each matter</div>
               <div className="am2-firm-point">Candid advice on options, costs, and next steps</div>
@@ -657,14 +1127,22 @@ export default function App() {
         <div className="am2-container">
           <div className="am2-process-head am2-reveal">
             <div>
-              <span className="am2-kicker" style={{ color: "var(--burgundy)" }}>Our approach</span>
-              <h2 className="am2-serif">A measured path from <em>question to resolution.</em></h2>
+              <span className="am2-kicker" style={{ color: "var(--burgundy)" }}>
+                Our approach
+              </span>
+              <h2 className="am2-serif">
+                A measured path from <em>question to resolution.</em>
+              </h2>
             </div>
             <p>Good counsel begins with listening, then makes the way forward easier to see.</p>
           </div>
           <div className="am2-stages">
             {stages.map((stage, index) => (
-              <article className="am2-stage am2-reveal" key={stage.number} style={{ transitionDelay: `${index * 70}ms` }}>
+              <article
+                className="am2-stage am2-reveal"
+                key={stage.number}
+                style={{ transitionDelay: `${index * 70}ms` }}
+              >
                 <span className="am2-stage-number am2-serif">{stage.number}</span>
                 <h3>{stage.title}</h3>
                 <p>{stage.text}</p>
@@ -677,24 +1155,48 @@ export default function App() {
       <section className="am2-contact" id="contact">
         <div className="am2-container am2-contact-panel am2-reveal">
           <div className="am2-contact-copy">
-            <span className="am2-kicker" style={{ color: "var(--burgundy)" }}>Start with an initial conversation</span>
-            <h2 className="am2-serif">Let us understand <em>what matters.</em></h2>
+            <span className="am2-kicker" style={{ color: "var(--burgundy)" }}>
+              Start with an initial conversation
+            </span>
+            <h2 className="am2-serif">
+              Let us understand <em>what matters.</em>
+            </h2>
             <p>Share a brief outline so the firm can direct your enquiry to the right person.</p>
             <div className="am2-contact-details">
-              <a href="tel:+14352197044"><Phone size={15} /> +1 (435) 219-7044</a>
-              <a href="mailto:counsel@dahmslaw.com"><Mail size={15} /> counsel@dahmslaw.com</a>
-              <span><MapPin size={15} /> West Jordan, Utah</span>
+              <a href="tel:+14352197044">
+                <Phone size={15} /> +1 (435) 219-7044
+              </a>
+              <a href="mailto:counsel@dahmslaw.com">
+                <Mail size={15} /> counsel@dahmslaw.com
+              </a>
+              <span>
+                <MapPin size={15} /> West Jordan, Utah
+              </span>
             </div>
           </div>
           <form className="am2-form" onSubmit={handleBrief}>
             <div className="am2-form-row">
               <div className="am2-field">
                 <label htmlFor="am2-name">Full name</label>
-                <input id="am2-name" name="name" type="text" placeholder="Your name" autoComplete="name" required />
+                <input
+                  id="am2-name"
+                  name="name"
+                  type="text"
+                  placeholder="Your name"
+                  autoComplete="name"
+                  required
+                />
               </div>
               <div className="am2-field">
                 <label htmlFor="am2-email">Email address</label>
-                <input id="am2-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+                <input
+                  id="am2-email"
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  required
+                />
               </div>
             </div>
             <div className="am2-form-row">
@@ -705,44 +1207,132 @@ export default function App() {
               <div className="am2-field">
                 <label htmlFor="am2-practice">Area of counsel</label>
                 <select id="am2-practice" name="practice" defaultValue="">
-                  <option value="" disabled>Select an area</option>
-                  {practices.map((practice) => <option key={practice.number} value={practice.title}>{practice.title}</option>)}
+                  <option value="" disabled>
+                    Select an area
+                  </option>
+                  {practices.map((practice) => (
+                    <option key={practice.number} value={practice.title}>
+                      {practice.title}
+                    </option>
+                  ))}
                   <option value="General enquiry">Other / not sure</option>
                 </select>
               </div>
             </div>
             <div className="am2-field">
               <label htmlFor="am2-message">Brief outline of the matter</label>
-              <textarea id="am2-message" name="message" placeholder="Share only what is necessary for an initial conversation." required />
+              <textarea
+                id="am2-message"
+                name="message"
+                placeholder="Share only what is necessary for an initial conversation."
+                required
+              />
             </div>
-            <button className="am2-button" type="submit">Prepare an email enquiry <ArrowUpRight size={14} /></button>
-            <p className="am2-form-note">This form prepares an email in your email application; it does not submit information to this website. Please do not include sensitive or confidential details in your initial message.</p>
-            <p className="am2-form-status" role="status" aria-live="polite">{notice}</p>
+            <button className="am2-button" type="submit">
+              Prepare an email enquiry <ArrowUpRight size={14} />
+            </button>
+            <p className="am2-form-note">
+              This form prepares an email in your email application; it does not submit information
+              to this website. Please do not include sensitive or confidential details in your
+              initial message.
+            </p>
+            <p className="am2-form-status" role="status" aria-live="polite">
+              {notice}
+            </p>
           </form>
         </div>
       </section>
 
+      {/* Multi-Column Footer with Quick Links */}
       <footer className="am2-footer">
-        <div className="am2-container am2-footer-inner">
-          <a
-            className="am2-footer-brand"
-            href="#home"
-            onClick={(e) => scrollToSection(e, "#home")}
-          >
-            <Scale size={17} strokeWidth={1.4} /><span>{firmName}</span>
-          </a>
-          <nav className="am2-footer-nav" aria-label="Footer navigation">
-            {navItems.map((item) => (
+        <div className="am2-container">
+          <div className="am2-footer-grid">
+            <div className="am2-footer-col">
               <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => scrollToSection(e, item.href)}
+                className="am2-footer-wordmark"
+                href="#home"
+                onClick={(e) => scrollToSection(e, "#home")}
               >
-                {item.label}
+                <span className="am2-wordmark">
+                  <span className="am2-wordmark-dahms">DAHMS</span>
+                  <span className="am2-wordmark-sep" aria-hidden="true" />
+                  <span className="am2-wordmark-law">LAW</span>
+                </span>
               </a>
-            ))}
-          </nav>
-          <div className="am2-copyright">© {currentYear} {firmName}</div>
+              <p className="am2-footer-tagline">
+                Independent, partner-led legal counsel for business leaders, institutions, and
+                families in West Jordan, Utah.
+              </p>
+            </div>
+
+            <div className="am2-footer-col">
+              <h4>Quick Links</h4>
+              <ul className="am2-footer-list">
+                <li>
+                  <a href="#home" onClick={(e) => scrollToSection(e, "#home")}>
+                    Home
+                  </a>
+                </li>
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} onClick={(e) => scrollToSection(e, item.href)}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="am2-footer-col">
+              <h4>Practice Areas</h4>
+              <ul className="am2-footer-list">
+                {practices.map((practice) => (
+                  <li key={practice.number}>
+                    <a href="#practice" onClick={(e) => scrollToSection(e, "#practice")}>
+                      {practice.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="am2-footer-col">
+              <h4>Contact &amp; Office</h4>
+              <ul className="am2-footer-list">
+                <li>
+                  <a href="tel:+14352197044">
+                    <Phone size={13} /> +1 (435) 219-7044
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:counsel@dahmslaw.com">
+                    <Mail size={13} /> counsel@dahmslaw.com
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappTemplate)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ArrowUpRight size={13} /> WhatsApp Direct
+                  </a>
+                </li>
+                <li>
+                  <span>
+                    <MapPin size={13} /> Redwood Road, West Jordan, UT
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="am2-footer-bottom">
+            <div>
+              © {currentYear} {firmName} ({principalName}). All rights reserved.
+            </div>
+            <div>Attorney Advertising · Prior results do not guarantee a similar outcome.</div>
+          </div>
         </div>
       </footer>
 
@@ -752,15 +1342,9 @@ export default function App() {
         target="_blank"
         rel="noopener noreferrer"
         className="am2-floating-chat"
-        aria-label="Message Arthur Kirk Dahms on WhatsApp"
+        aria-label="Message DAHMSLAW on WhatsApp"
       >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-        >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.458 3.475 1.328 4.988L2 22l5.188-1.359a9.926 9.926 0 0 0 4.843 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.936 9.936 0 0 0 19.08 4.918 9.914 9.914 0 0 0 12.031 2zm5.82 14.28c-.246.692-1.428 1.324-1.977 1.406-.508.076-1.152.108-1.859-.117-.429-.136-.979-.318-1.685-.623-2.966-1.281-4.902-4.267-5.05-4.464-.148-.197-1.206-1.605-1.206-3.062 0-1.457.763-2.173 1.034-2.469.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.425-.069.665.507.246.591.837 2.044.911 2.192.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.172.296.766 1.264 1.645 2.047 1.13 1.008 2.083 1.32 2.379 1.468.296.148.468.123.64-.074.172-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.172 1.406z" />
         </svg>
       </a>
