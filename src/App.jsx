@@ -6,7 +6,6 @@ import {
   Gavel,
   Landmark,
   Mail,
-  MapPin,
   Menu,
   Phone,
   Scale,
@@ -29,7 +28,7 @@ const whatsappTemplate =
 const heroImages = [
   {
     image: landing1,
-    alt: "DAHMSLAW — Legal counsel in West Jordan, Utah",
+    alt: "DAHMSLAW — Legal counsel in Utah",
   },
   {
     image: landing2,
@@ -258,7 +257,7 @@ export default function App() {
       `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nArea of counsel: ${practice}\n\nBrief outline:\n${message}`,
     );
     setNotice("Your email application should open with a draft addressed to the firm.");
-    window.location.href = `mailto:counsel@dahmslaw.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:Arthurkirkdahms@gmail.com?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -575,11 +574,6 @@ export default function App() {
         .am2-slide-dot.is-active {
           width: 44px; background: #e2c5cc;
         }
-        .am2-hero-bottom {
-          display: flex; align-items: center; gap: 10px;
-          color: rgba(255,255,255,.84); font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase;
-        }
-        .am2-hero-bottom svg { color: #e2c5cc; }
 
         .am2-kicker { display: inline-flex; align-items: center; gap: 12px; color: #dfc6cc; font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
         .am2-kicker::before { width: 29px; height: 1px; background: currentColor; content: ""; }
@@ -825,7 +819,6 @@ export default function App() {
           .am2-hero-rotator { height: 42px; margin: 12px 0 18px; }
           .am2-hero-rotator-item { font-size: clamp(22px, 6vw, 34px); }
           .am2-hero-copy { font-size: 12.5px; }
-          .am2-hero-bottom { display: none; }
           .am2-intro { padding: 23px 0; }
           .am2-section { padding: 76px 0; }
           .am2-practice-layout { grid-template-columns: 1fr; gap: 25px; margin-top: 40px; }
@@ -1017,9 +1010,6 @@ export default function App() {
                 />
               ))}
             </div>
-            <div className="am2-hero-bottom">
-              <MapPin size={13} /> West Jordan, Utah <span>·</span> Redwood Road
-            </div>
           </div>
         </div>
       </section>
@@ -1170,12 +1160,12 @@ export default function App() {
               <a href="tel:+14352197044">
                 <Phone size={15} /> +1 (435) 219-7044
               </a>
+              <a href="mailto:Arthurkirkdahms@gmail.com">
+                <Mail size={15} /> Arthurkirkdahms@gmail.com
+              </a>
               <a href="mailto:counsel@dahmslaw.com">
                 <Mail size={15} /> counsel@dahmslaw.com
               </a>
-              <span>
-                <MapPin size={15} /> West Jordan, Utah
-              </span>
             </div>
           </div>
           <form className="am2-form" onSubmit={handleBrief}>
@@ -1265,7 +1255,7 @@ export default function App() {
               </a>
               <p className="am2-footer-tagline">
                 Independent, partner-led legal counsel for business leaders, institutions, and
-                families in West Jordan, Utah.
+                families.
               </p>
             </div>
 
@@ -1309,6 +1299,11 @@ export default function App() {
                   </a>
                 </li>
                 <li>
+                  <a href="mailto:Arthurkirkdahms@gmail.com">
+                    <Mail size={13} /> Arthurkirkdahms@gmail.com
+                  </a>
+                </li>
+                <li>
                   <a href="mailto:counsel@dahmslaw.com">
                     <Mail size={13} /> counsel@dahmslaw.com
                   </a>
@@ -1321,11 +1316,6 @@ export default function App() {
                   >
                     <ArrowUpRight size={13} /> WhatsApp Direct
                   </a>
-                </li>
-                <li>
-                  <span>
-                    <MapPin size={13} /> Redwood Road, West Jordan, UT
-                  </span>
                 </li>
               </ul>
             </div>
