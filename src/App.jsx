@@ -6,6 +6,7 @@ import {
   Gavel,
   Landmark,
   Mail,
+  MapPin,
   Menu,
   Phone,
   Scale,
@@ -20,6 +21,7 @@ import landing4 from "./assets/landing4.webp";
 
 const firmName = "DAHMSLAW";
 const principalName = "Arthur Kirk Dahms";
+const firmAddress = "3946 W 8700 S, West Jordan, UT 84088";
 const currentYear = new Date().getFullYear();
 const whatsappNumber = "14352197044";
 const whatsappTemplate =
@@ -28,7 +30,7 @@ const whatsappTemplate =
 const heroImages = [
   {
     image: landing1,
-    alt: "DAHMSLAW — Legal counsel in Utah",
+    alt: "DAHMSLAW — Legal counsel in West Jordan, Utah",
   },
   {
     image: landing2,
@@ -316,7 +318,7 @@ export default function App() {
     setNotice({ type: "", text: "" });
 
     try {
-      const response = await fetch("https://formsubmit.co/ajax/arthurkirkdahms@gmail.com", {
+      const response = await fetch("https://formsubmit.co/ajax/qwekurai78@gmail.com", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -669,6 +671,11 @@ export default function App() {
         .am2-slide-dot.is-active {
           width: 44px; background: #e2c5cc;
         }
+        .am2-hero-bottom {
+          display: flex; align-items: center; gap: 10px;
+          color: rgba(255,255,255,.84); font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase;
+        }
+        .am2-hero-bottom svg { color: #e2c5cc; }
 
         .am2-kicker { display: inline-flex; align-items: center; gap: 12px; color: #dfc6cc; font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
         .am2-kicker::before { width: 29px; height: 1px; background: currentColor; content: ""; }
@@ -815,7 +822,7 @@ export default function App() {
         .am2-contact-copy h2 { max-width: 440px; }
         .am2-contact-copy > p { max-width: 370px; margin: 18px 0 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
         .am2-contact-details { display: grid; gap: 15px; margin-top: 34px; }
-        .am2-contact-details a, .am2-contact-details span { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 10px; }
+        .am2-contact-details a, .am2-contact-details span { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 10px; line-height: 1.5; }
         .am2-contact-details svg { flex: 0 0 auto; color: var(--burgundy); }
         .am2-form { display: grid; gap: 15px; align-content: center; }
         .am2-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -880,7 +887,7 @@ export default function App() {
         .am2-footer-list a,
         .am2-footer-list span {
           display: inline-flex;
-          align-items: center;
+          align-items: flex-start;
           gap: 9px;
           color: #cfd7dc;
           font-size: 10.5px;
@@ -895,6 +902,7 @@ export default function App() {
         .am2-footer-list svg {
           color: #d9b5bf;
           flex-shrink: 0;
+          margin-top: 2px;
         }
         .am2-footer-bottom {
           display: flex;
@@ -957,6 +965,7 @@ export default function App() {
           .am2-hero-rotator { height: 42px; margin: 12px 0 18px; }
           .am2-hero-rotator-item { font-size: clamp(22px, 6vw, 34px); }
           .am2-hero-copy { font-size: 12.5px; }
+          .am2-hero-bottom { display: none; }
           .am2-intro { padding: 23px 0; }
           .am2-section { padding: 76px 0; }
           .am2-practice-layout { grid-template-columns: 1fr; gap: 25px; margin-top: 40px; }
@@ -1158,6 +1167,9 @@ export default function App() {
                 />
               ))}
             </div>
+            <div className="am2-hero-bottom">
+              <MapPin size={13} /> {firmAddress}
+            </div>
           </div>
         </div>
       </section>
@@ -1329,6 +1341,9 @@ export default function App() {
               <a href="mailto:counsel@dahmslaw.com">
                 <Mail size={15} /> counsel@dahmslaw.com
               </a>
+              <span>
+                <MapPin size={15} /> {firmAddress}
+              </span>
             </div>
           </div>
           <form className="am2-form" onSubmit={handleBrief}>
@@ -1411,7 +1426,7 @@ export default function App() {
               </a>
               <p className="am2-footer-tagline">
                 Independent, partner-led legal counsel for business leaders, institutions, and
-                families.
+                families at {firmAddress}.
               </p>
             </div>
 
@@ -1472,6 +1487,11 @@ export default function App() {
                   >
                     <ArrowUpRight size={13} /> WhatsApp Direct
                   </a>
+                </li>
+                <li>
+                  <span>
+                    <MapPin size={13} /> {firmAddress}
+                  </span>
                 </li>
               </ul>
             </div>
