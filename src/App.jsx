@@ -318,24 +318,22 @@ export default function App() {
     setNotice({ type: "", text: "" });
 
     try {
-      const response = await fetch(
-        "https://formsubmit.co/ajax/c82ddcefdf8cbaf379dc081fb9baaddf",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            _subject: subject ? `[DAHMSLAW] ${subject}` : "Website Enquiry — DAHMSLAW",
-            _replyto: email,
-            _template: "table",
-            message,
-          }),
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
-      );
+        body: JSON.stringify({
+          access_key: "YOUR_WEB3FORMS_KEY",
+          from_name: "DAHMSLAW Website",
+          name,
+          email,
+          replyto: email,
+          subject: subject ? `[DAHMSLAW] ${subject}` : "Website Enquiry — DAHMSLAW",
+          message,
+        }),
+      });
 
       if (!response.ok) {
         throw new Error("Delivery failed");
