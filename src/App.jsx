@@ -318,21 +318,24 @@ export default function App() {
     setNotice({ type: "", text: "" });
 
     try {
-      const response = await fetch("https://formsubmit.co/ajax/qwekurai78@gmail.com", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
+      const response = await fetch(
+        "https://formsubmit.co/ajax/c82ddcefdf8cbaf379dc081fb9baaddf",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            _subject: subject ? `[DAHMSLAW] ${subject}` : "Website Enquiry — DAHMSLAW",
+            _replyto: email,
+            _template: "table",
+            message,
+          }),
         },
-        body: JSON.stringify({
-          name,
-          email,
-          _subject: subject ? `[DAHMSLAW] ${subject}` : "Website Enquiry — DAHMSLAW",
-          _replyto: email,
-          _template: "table",
-          message,
-        }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error("Delivery failed");
