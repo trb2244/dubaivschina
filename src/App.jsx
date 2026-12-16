@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Building2,
@@ -57,6 +57,12 @@ const navItems = [
   { label: "The firm", href: "#firm" },
   { label: "Our approach", href: "#approach" },
   { label: "Contact", href: "#contact" },
+];
+
+const firmStats = [
+  { target: 1898, suffix: "", label: "Trusted Clients" },
+  { target: 50, suffix: "+", label: "Legal Experts" },
+  { target: 15, suffix: "+", label: "Practice Areas" },
 ];
 
 const practices = [
@@ -130,12 +136,16 @@ const stages = [
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState({ type: "", text: "" });
+  const [sending, setSending] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [previousImage, setPreviousImage] = useState(null);
   const [activeHeadline, setActiveHeadline] = useState(0);
   const [previousHeadline, setPreviousHeadline] = useState(null);
   const [imagesReady, setImagesReady] = useState(false);
+  const [statsVisible, setStatsVisible] = useState(false);
+  const [counts, setCounts] = useState([0, 0, 0]);
+  const statsRef = useRef(null);
 
   // Decode landing1 first at full bandwidth, then stagger slides 2-4 quietly
   useEffect(() => {
@@ -167,7 +177,7 @@ export default function App() {
     };
   }, []);
 
-  // Independent Timer 1: Background images crossfade slowly every 9s while zooming continuously
+  // Independent Timer 1: Background images crossfade smoothly every 9s while zooming continuously
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion || !imagesReady) return;
@@ -192,6 +202,55 @@ export default function App() {
     }, 3400);
     return () => window.clearInterval(textTimer);
   }, []);
+
+  // Trigger count-up animation when the firm stats bar scrolls into view
+  useEffect(() => {
+    const el = statsRef.current;
+    if (!el) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      setStatsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setStatsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!statsVisible) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      setCounts(firmStats.map((stat) => stat.target));
+      return;
+    }
+    const duration = 1800;
+    const startTime = performance.now();
+    let frameId;
+
+    const tick = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCounts(firmStats.map((stat) => Math.round(stat.target * eased)));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [statsVisible]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -244,20 +303,52 @@ export default function App() {
     }
   };
 
-  const handleBrief = (event) => {
+  const handleBrief = async (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") || "");
-    const email = String(data.get("email") || "");
-    const phone = String(data.get("phone") || "");
-    const practice = String(data.get("practice") || "General enquiry");
-    const message = String(data.get("message") || "");
-    const subject = encodeURIComponent(`Enquiry — ${practice}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nArea of counsel: ${practice}\n\nBrief outline:\n${message}`,
-    );
-    setNotice("Your email application should open with a draft addressed to the firm.");
-    window.location.href = `mailto:Arthurkirkdahms@gmail.com?subject=${subject}&body=${body}`;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    const email = String(data.get("email") || "").trim().toLowerCase();
+    const subject = String(data.get("subject") || "").trim();
+    const message = String(data.get("message") || "").trim();
+
+    setSending(true);
+    setNotice({ type: "", text: "" });
+
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/arthurkirkdahms@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          _subject: subject ? `[DAHMSLAW] ${subject}` : "Website Enquiry — DAHMSLAW",
+          _replyto: email,
+          _template: "table",
+          message,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Delivery failed");
+      }
+
+      form.reset();
+      setNotice({
+        type: "success",
+        text: "Your enquiry has been sent directly to DAHMSLAW. Our counsel will respond shortly.",
+      });
+    } catch {
+      setNotice({
+        type: "error",
+        text: "Unable to send right now. Please try again or email arthurkirkdahms@gmail.com directly.",
+      });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -391,9 +482,10 @@ export default function App() {
           font-size: 9px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
           transition: background .22s ease, color .22s ease, border-color .22s ease, transform .22s ease; cursor: pointer;
         }
-        .am2-button:hover { background: transparent; color: var(--burgundy) !important; transform: translateY(-2px); }
+        .am2-button:hover:not(:disabled) { background: transparent; color: var(--burgundy) !important; transform: translateY(-2px); }
+        .am2-button:disabled { opacity: .68; cursor: not-allowed; }
         .am2-button svg { transition: transform .22s ease; }
-        .am2-button:hover svg { transform: translate(2px,-2px); }
+        .am2-button:hover:not(:disabled) svg { transform: translate(2px,-2px); }
 
         .am2-header .am2-button {
           border-color: rgba(255,254,250,.45);
@@ -412,7 +504,7 @@ export default function App() {
         }
         .am2-mobile-nav { display: none; }
 
-        /* Full-Screen Hero: Perpetual Linear Zoom Motion & Masked Push-Down Text Slot */
+        /* Full-Screen Hero: Seamless Crossfade + Perpetual Linear Zoom Motion */
         .am2-hero {
           min-height: 100svh; position: relative; display: flex; align-items: center;
           background: #102133; color: #fffefa; overflow: hidden;
@@ -434,14 +526,17 @@ export default function App() {
         }
         .am2-hero-slide {
           position: absolute; inset: 0; opacity: 0; z-index: 0;
-          transition: opacity 2s ease-in-out;
+          pointer-events: none;
           will-change: opacity;
         }
         .am2-hero-slide.is-previous {
-          opacity: 0; z-index: 1;
+          opacity: 1;
+          z-index: 1;
         }
         .am2-hero-slide.is-active {
-          opacity: 1; z-index: 2;
+          opacity: 1;
+          z-index: 2;
+          transition: opacity 2.2s ease-in-out;
         }
         .am2-hero-slide img {
           width: 100%; height: 100%; object-fit: cover; object-position: center 45%;
@@ -451,7 +546,7 @@ export default function App() {
         }
         .am2-hero-slide.is-active img,
         .am2-hero-slide.is-previous img {
-          animation: am2-kenburns-perpetual 13s linear forwards;
+          animation: am2-kenburns-perpetual 14s linear forwards;
         }
         .am2-hero-overlay {
           position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -471,7 +566,7 @@ export default function App() {
           align-items: center;
         }
 
-        /* Masked Vertical Push-Down Slot (Incoming pushes current down and replaces it) */
+        /* Masked Vertical Push-Down Slot */
         .am2-hero-rotator {
           position: relative;
           width: 100%;
@@ -607,7 +702,47 @@ export default function App() {
         .am2-practice-row p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.85; }
         .am2-row-arrow { color: var(--burgundy); transition: transform .2s ease; }
         .am2-practice-row:hover .am2-row-arrow { transform: translate(3px,-3px); }
-        .am2-firm { padding: 86px 0; background: var(--navy); color: var(--white); }
+
+        /* About the Firm Section + Animated 3-Metric Banner at Top */
+        .am2-firm { padding: 78px 0 92px; background: var(--navy); color: var(--white); }
+        .am2-stats-card {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          margin-bottom: 68px;
+          padding: 34px 20px;
+          border-radius: 18px;
+          background: linear-gradient(180deg, rgba(14,28,44,.94) 0%, rgba(16,33,51,.98) 100%);
+          border: 1px solid rgba(217,181,191,.34);
+          box-shadow: 0 18px 42px rgba(8,18,30,.38), inset 0 1px 0 rgba(255,254,250,.06);
+        }
+        .am2-stat-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 6px 18px;
+        }
+        .am2-stat-item:not(:first-child) {
+          border-left: 1px solid rgba(217,181,191,.24);
+        }
+        .am2-stat-value {
+          font-family: "Lora", Georgia, serif;
+          font-size: clamp(34px, 4vw, 50px);
+          font-weight: 600;
+          line-height: 1.08;
+          letter-spacing: -.02em;
+          color: #e2c5cc;
+          font-variant-numeric: tabular-nums;
+        }
+        .am2-stat-label {
+          margin-top: 10px;
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: .08em;
+          color: rgba(255,254,250,.88);
+        }
+
         .am2-firm-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 76px; }
         .am2-firm-frame {
           position: relative;
@@ -691,11 +826,14 @@ export default function App() {
           border-radius: 0; outline: none; background: rgba(255,254,250,.78); color: var(--ink); font-size: 10px;
           transition: border-color .2s ease, background .2s ease;
         }
-        .am2-field textarea { min-height: 100px; resize: vertical; }
+        .am2-field input[type="email"] { text-transform: lowercase; }
+        .am2-field textarea { min-height: 115px; resize: vertical; }
         .am2-field input:focus, .am2-field textarea:focus, .am2-field select:focus { border-color: var(--blue); background: var(--white); }
         .am2-form .am2-button { justify-self: start; cursor: pointer; }
         .am2-form-note { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.75; }
-        .am2-form-status { min-height: 14px; margin: 0; color: var(--burgundy); font-size: 10px; }
+        .am2-form-status { min-height: 16px; margin: 0; font-size: 10.5px; font-weight: 500; }
+        .am2-form-status.is-success { color: #1f5c3a; }
+        .am2-form-status.is-error { color: var(--burgundy); }
 
         /* Structured Multi-Column Footer with Quick Links */
         .am2-footer {
@@ -829,6 +967,17 @@ export default function App() {
           .am2-practice-row p { grid-column: 3 / 4; margin-top: -1px; }
           .am2-row-arrow { grid-column: 4; grid-row: 1; }
           .am2-firm { padding: 62px 0 70px; }
+          .am2-stats-card {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 26px 20px;
+            margin-bottom: 46px;
+          }
+          .am2-stat-item:not(:first-child) {
+            border-left: 0;
+            border-top: 1px solid rgba(217,181,191,.22);
+            padding-top: 20px;
+          }
           .am2-firm-layout { grid-template-columns: 1fr; gap: 35px; }
           .am2-firm-copy { order: -1; }
           .am2-process-head { display: block; }
@@ -945,7 +1094,6 @@ export default function App() {
                 className={`am2-hero-slide${isActive ? " is-active" : ""}${isPrevious ? " is-previous" : ""}`}
               >
                 <img
-                  key={isActive ? `${slide.alt}-active` : slide.alt}
                   src={slide.image}
                   alt={slide.alt}
                   loading={index === 0 ? "eager" : "lazy"}
@@ -1074,45 +1222,60 @@ export default function App() {
       </section>
 
       <section className="am2-firm" id="firm">
-        <div className="am2-container am2-firm-layout">
-          <div className="am2-firm-frame am2-reveal">
-            <div className="am2-firm-img-wrap">
-              <img src={founderImg} alt={principalName} />
-            </div>
-            <div className="am2-firm-meta">
-              <h3 className="am2-firm-name">{principalName}</h3>
-              <span className="am2-firm-role">Principal &amp; Managing Counsel</span>
-              <p className="am2-firm-bio">
-                Admitted to practice across Utah state and federal courts, {principalName} provides
-                direct, partner-led stewardship in corporate governance, tax controversy, and
-                commercial dispute resolution.
-              </p>
-            </div>
+        <div className="am2-container">
+          {/* Animated Metrics Banner at Top of About the Firm */}
+          <div className="am2-stats-card" ref={statsRef} aria-label="Firm milestones">
+            {firmStats.map((stat, index) => (
+              <div className="am2-stat-item" key={stat.label}>
+                <span className="am2-stat-value">
+                  {counts[index].toLocaleString()}
+                  {stat.suffix}
+                </span>
+                <span className="am2-stat-label">{stat.label}</span>
+              </div>
+            ))}
           </div>
-          <div className="am2-firm-copy am2-reveal">
-            <span className="am2-kicker">The firm</span>
-            <h2 className="am2-serif">
-              Sound judgment.
-              <br />
-              <em>Personal counsel.</em>
-            </h2>
-            <p>
-              Founded on the belief that superior legal counsel pairs deep statutory knowledge with
-              candid commercial pragmatism, {firmName} serves leaders, institutions, and families
-              facing defining milestones.
-            </p>
-            <div className="am2-firm-points">
-              <div className="am2-firm-point">Direct partner stewardship through each matter</div>
-              <div className="am2-firm-point">Candid advice on options, costs, and next steps</div>
-              <div className="am2-firm-point">Discreet counsel for business and private matters</div>
+
+          <div className="am2-firm-layout">
+            <div className="am2-firm-frame am2-reveal">
+              <div className="am2-firm-img-wrap">
+                <img src={founderImg} alt={principalName} />
+              </div>
+              <div className="am2-firm-meta">
+                <h3 className="am2-firm-name">{principalName}</h3>
+                <span className="am2-firm-role">Principal &amp; Managing Counsel</span>
+                <p className="am2-firm-bio">
+                  Admitted to practice across Utah state and federal courts, {principalName} provides
+                  direct, partner-led stewardship in corporate governance, tax controversy, and
+                  commercial dispute resolution.
+                </p>
+              </div>
             </div>
-            <a
-              className="am2-button"
-              href="#contact"
-              onClick={(e) => scrollToSection(e, "#contact")}
-            >
-              Meet with our counsel <ArrowUpRight size={14} />
-            </a>
+            <div className="am2-firm-copy am2-reveal">
+              <span className="am2-kicker">The firm</span>
+              <h2 className="am2-serif">
+                Sound judgment.
+                <br />
+                <em>Personal counsel.</em>
+              </h2>
+              <p>
+                Founded on the belief that superior legal counsel pairs deep statutory knowledge with
+                candid commercial pragmatism, {firmName} serves leaders, institutions, and families
+                facing defining milestones.
+              </p>
+              <div className="am2-firm-points">
+                <div className="am2-firm-point">Direct partner stewardship through each matter</div>
+                <div className="am2-firm-point">Candid advice on options, costs, and next steps</div>
+                <div className="am2-firm-point">Discreet counsel for business and private matters</div>
+              </div>
+              <a
+                className="am2-button"
+                href="#contact"
+                onClick={(e) => scrollToSection(e, "#contact")}
+              >
+                Meet with our counsel <ArrowUpRight size={14} />
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -1155,13 +1318,13 @@ export default function App() {
             <h2 className="am2-serif">
               Let us understand <em>what matters.</em>
             </h2>
-            <p>Share a brief outline so the firm can direct your enquiry to the right person.</p>
+            <p>Compose and send your message directly below so the firm can respond promptly.</p>
             <div className="am2-contact-details">
               <a href="tel:+14352197044">
                 <Phone size={15} /> +1 (435) 219-7044
               </a>
-              <a href="mailto:Arthurkirkdahms@gmail.com">
-                <Mail size={15} /> Arthurkirkdahms@gmail.com
+              <a href="mailto:arthurkirkdahms@gmail.com">
+                <Mail size={15} /> arthurkirkdahms@gmail.com
               </a>
               <a href="mailto:counsel@dahmslaw.com">
                 <Mail size={15} /> counsel@dahmslaw.com
@@ -1193,45 +1356,38 @@ export default function App() {
                 />
               </div>
             </div>
-            <div className="am2-form-row">
-              <div className="am2-field">
-                <label htmlFor="am2-phone">Phone / WhatsApp</label>
-                <input id="am2-phone" name="phone" type="tel" placeholder="+1" autoComplete="tel" />
-              </div>
-              <div className="am2-field">
-                <label htmlFor="am2-practice">Area of counsel</label>
-                <select id="am2-practice" name="practice" defaultValue="">
-                  <option value="" disabled>
-                    Select an area
-                  </option>
-                  {practices.map((practice) => (
-                    <option key={practice.number} value={practice.title}>
-                      {practice.title}
-                    </option>
-                  ))}
-                  <option value="General enquiry">Other / not sure</option>
-                </select>
-              </div>
-            </div>
             <div className="am2-field">
-              <label htmlFor="am2-message">Brief outline of the matter</label>
-              <textarea
-                id="am2-message"
-                name="message"
-                placeholder="Share only what is necessary for an initial conversation."
+              <label htmlFor="am2-subject">Subject</label>
+              <input
+                id="am2-subject"
+                name="subject"
+                type="text"
+                placeholder="Subject of your enquiry"
                 required
               />
             </div>
-            <button className="am2-button" type="submit">
-              Prepare an email enquiry <ArrowUpRight size={14} />
+            <div className="am2-field">
+              <label htmlFor="am2-message">Message</label>
+              <textarea
+                id="am2-message"
+                name="message"
+                placeholder="Write your message here..."
+                required
+              />
+            </div>
+            <button className="am2-button" type="submit" disabled={sending}>
+              {sending ? "Sending enquiry..." : "Send an email enquiry"} <ArrowUpRight size={14} />
             </button>
             <p className="am2-form-note">
-              This form prepares an email in your email application; it does not submit information
-              to this website. Please do not include sensitive or confidential details in your
-              initial message.
+              Your message is delivered directly to the firm. Please avoid including sensitive or
+              confidential records in your initial enquiry.
             </p>
-            <p className="am2-form-status" role="status" aria-live="polite">
-              {notice}
+            <p
+              className={`am2-form-status${notice.type ? ` is-${notice.type}` : ""}`}
+              role="status"
+              aria-live="polite"
+            >
+              {notice.text}
             </p>
           </form>
         </div>
@@ -1299,8 +1455,8 @@ export default function App() {
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:Arthurkirkdahms@gmail.com">
-                    <Mail size={13} /> Arthurkirkdahms@gmail.com
+                  <a href="mailto:arthurkirkdahms@gmail.com">
+                    <Mail size={13} /> arthurkirkdahms@gmail.com
                   </a>
                 </li>
                 <li>
