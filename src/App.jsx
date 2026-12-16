@@ -325,7 +325,7 @@ export default function App() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "YOUR_WEB3FORMS_KEY",
+          access_key: "baaba491-e499-4434-89bc-31a4ee6abcf3",
           from_name: "DAHMSLAW Website",
           name,
           email,
