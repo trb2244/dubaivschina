@@ -1256,6 +1256,21 @@ export default function App() {
             <div className="am2-firm-frame am2-reveal">
               <div className="am2-firm-img-wrap">
                 <img src={founderImg} alt={principalName} />
+                <a
+                  href="mailto:arthurkirkdahms@dahmslaw.com"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    marginTop: "10px",
+                    fontSize: "0.85rem",
+                    color: "inherit",
+                    opacity: 0.85,
+                    textDecoration: "none",
+                  }}
+                >
+                  <Mail size={14} /> arthurkirkdahms@dahmslaw.com
+                </a>
               </div>
               <div className="am2-firm-meta">
                 <h3 className="am2-firm-name">{principalName}</h3>
@@ -1339,11 +1354,41 @@ export default function App() {
               <a href="tel:+15103929885">
                 <Phone size={15} /> +1 (510) 392-9885
               </a>
-              <a href="mailto:info@dahmslaw.com">
-                <Mail size={15} /> info@dahmslaw.com
+              <a href="mailto:info@dahmslaw.com" style={{ alignItems: "flex-start" }}>
+                <Mail size={15} style={{ marginTop: "3px", flexShrink: 0 }} />
+                <span>
+                  <strong>info@dahmslaw.com</strong>
+                  <small style={{ display: "block", opacity: 0.72, fontWeight: 400, fontSize: "0.78rem" }}>
+                    General enquiries &amp; firm correspondence
+                  </small>
+                </span>
               </a>
-              <a href="mailto:counsel@dahmslaw.com">
-                <Mail size={15} /> counsel@dahmslaw.com
+              <a href="mailto:intake@dahmslaw.com" style={{ alignItems: "flex-start" }}>
+                <Mail size={15} style={{ marginTop: "3px", flexShrink: 0 }} />
+                <span>
+                  <strong>intake@dahmslaw.com</strong>
+                  <small style={{ display: "block", opacity: 0.72, fontWeight: 400, fontSize: "0.78rem" }}>
+                    New client onboarding &amp; consultation requests
+                  </small>
+                </span>
+              </a>
+              <a href="mailto:counsel@dahmslaw.com" style={{ alignItems: "flex-start" }}>
+                <Mail size={15} style={{ marginTop: "3px", flexShrink: 0 }} />
+                <span>
+                  <strong>counsel@dahmslaw.com</strong>
+                  <small style={{ display: "block", opacity: 0.72, fontWeight: 400, fontSize: "0.78rem" }}>
+                    Active legal matters &amp; formal notices
+                  </small>
+                </span>
+              </a>
+              <a href="mailto:billing@dahmslaw.com" style={{ alignItems: "flex-start" }}>
+                <Mail size={15} style={{ marginTop: "3px", flexShrink: 0 }} />
+                <span>
+                  <strong>billing@dahmslaw.com</strong>
+                  <small style={{ display: "block", opacity: 0.72, fontWeight: 400, fontSize: "0.78rem" }}>
+                    Invoices, retainers &amp; accounts
+                  </small>
+                </span>
               </a>
               <span>
                 <MapPin size={15} /> {firmAddress}
