@@ -503,7 +503,8 @@ export default function App() {
 
         .am2-menu-button {
           display: none; width: 44px; height: 44px; place-items: center;
-          border: 1px solid rgba(255,254,250,.3); background: transparent; color: #fffefa; cursor: pointer;
+          border: 1px solid rgba(255,254,250,.45); background: #102133; color: #fffefa;
+          border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.35); cursor: pointer;
         }
         .am2-mobile-nav { display: none; }
 
