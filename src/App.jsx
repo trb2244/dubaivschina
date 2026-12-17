@@ -347,7 +347,7 @@ export default function App() {
     } catch {
       setNotice({
         type: "error",
-        text: "Unable to send right now. Please try again or email arthurkirkdahms@gmail.com directly.",
+        text: "Unable to send right now. Please try again or email info@dahmslaw.com directly.",
       });
     } finally {
       setSending(false);
@@ -1339,8 +1339,8 @@ export default function App() {
               <a href="tel:+15103929885">
                 <Phone size={15} /> +1 (510) 392-9885
               </a>
-              <a href="mailto:arthurkirkdahms@gmail.com">
-                <Mail size={15} /> arthurkirkdahms@gmail.com
+              <a href="mailto:info@dahmslaw.com">
+                <Mail size={15} /> info@dahmslaw.com
               </a>
               <a href="mailto:counsel@dahmslaw.com">
                 <Mail size={15} /> counsel@dahmslaw.com
@@ -1474,8 +1474,8 @@ export default function App() {
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:arthurkirkdahms@gmail.com">
-                    <Mail size={13} /> arthurkirkdahms@gmail.com
+                  <a href="mailto:info@dahmslaw.com">
+                    <Mail size={13} /> info@dahmslaw.com
                   </a>
                 </li>
                 <li>
