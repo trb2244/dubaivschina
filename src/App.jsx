@@ -1256,25 +1256,25 @@ export default function App() {
             <div className="am2-firm-frame am2-reveal">
               <div className="am2-firm-img-wrap">
                 <img src={founderImg} alt={principalName} />
+              </div>
+              <div className="am2-firm-meta">
+                <h3 className="am2-firm-name">{principalName}</h3>
+                <span className="am2-firm-role">Principal &amp; Managing Counsel</span>
                 <a
                   href="mailto:arthurkirkdahms@dahmslaw.com"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "6px",
-                    marginTop: "10px",
-                    fontSize: "0.85rem",
-                    color: "inherit",
-                    opacity: 0.85,
+                    marginTop: "8px",
+                    fontSize: "11px",
+                    color: "#e2c5cc",
                     textDecoration: "none",
+                    letterSpacing: "0.02em",
                   }}
                 >
-                  <Mail size={14} /> arthurkirkdahms@dahmslaw.com
+                  <Mail size={13} /> arthurkirkdahms@dahmslaw.com
                 </a>
-              </div>
-              <div className="am2-firm-meta">
-                <h3 className="am2-firm-name">{principalName}</h3>
-                <span className="am2-firm-role">Principal &amp; Managing Counsel</span>
                 <p className="am2-firm-bio">
                   Admitted to practice across Utah state and federal courts, {principalName} provides
                   direct, partner-led stewardship in corporate governance, tax controversy, and
