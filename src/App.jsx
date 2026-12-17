@@ -424,7 +424,7 @@ export default function App() {
           font-size: 20px;
           font-weight: 700;
           letter-spacing: .24em;
-          color: #fffefa;
+          color: #ffffff !important;
         }
         .am2-wordmark-sep {
           width: 1px;
@@ -506,6 +506,8 @@ export default function App() {
           border: 1px solid rgba(255,254,250,.45); background: #102133; color: #fffefa;
           border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.35); cursor: pointer;
         }
+        .am2-menu-button svg { stroke: #ffffff !important; color: #ffffff !important; }
+
         .am2-mobile-nav { display: none; }
 
         /* Full-Screen Hero: Seamless Crossfade + Perpetual Linear Zoom Motion */
