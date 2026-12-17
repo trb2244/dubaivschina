@@ -1263,7 +1263,7 @@ export default function App() {
                 <a
                   href="mailto:arthurkirkdahms@dahmslaw.com"
                   style={{
-                    display: "inline-flex",
+                    display: "flex",
                     alignItems: "center",
                     gap: "6px",
                     marginTop: "8px",
