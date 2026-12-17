@@ -788,7 +788,7 @@ export default function App() {
           color: #fffefa;
         }
         .am2-firm-role {
-          display: inline-block;
+          display: block;
           margin-top: 4px;
           color: #d9b5bf;
           font-size: 9px;
@@ -826,7 +826,8 @@ export default function App() {
         .am2-contact-copy h2 { max-width: 440px; }
         .am2-contact-copy > p { max-width: 370px; margin: 18px 0 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
         .am2-contact-details { display: grid; gap: 15px; margin-top: 34px; }
-        .am2-contact-details a, .am2-contact-details span { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 10px; line-height: 1.5; }
+        .am2-contact-details a, .am2-contact-details > span { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 10px; line-height: 1.5; }
+        .am2-contact-details a > span { display: grid; gap: 2px; }
         .am2-contact-details svg { flex: 0 0 auto; color: var(--burgundy); }
         .am2-form { display: grid; gap: 15px; align-content: center; }
         .am2-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
