@@ -1333,8 +1333,8 @@ export default function App() {
             </h2>
             <p>Compose and send your message directly below so the firm can respond promptly.</p>
             <div className="am2-contact-details">
-              <a href="tel:+14352197044">
-                <Phone size={15} /> +1 (435) 219-7044
+              <a href="tel:+15103929885">
+                <Phone size={15} /> +1 (510) 392-9885
               </a>
               <a href="mailto:arthurkirkdahms@gmail.com">
                 <Mail size={15} /> arthurkirkdahms@gmail.com
@@ -1466,8 +1466,8 @@ export default function App() {
               <h4>Contact &amp; Office</h4>
               <ul className="am2-footer-list">
                 <li>
-                  <a href="tel:+14352197044">
-                    <Phone size={13} /> +1 (435) 219-7044
+                  <a href="tel:+15103929885">
+                    <Phone size={13} /> +1 (510) 392-9885
                   </a>
                 </li>
                 <li>
