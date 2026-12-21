@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { name, email, subject, message, company } = req.body || {};
+  const { name, email, subject, message, company, recaptchaToken } = req.body || {};
 
   // Honeypot spam trap
   if (company) {
@@ -37,6 +37,31 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Missing required fields." });
   }
 
+  // 1. Verify Google reCAPTCHA
+  const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+  if (secretKey) {
+    if (!recaptchaToken) {
+      return res.status(400).json({ error: "Please complete the reCAPTCHA verification." });
+    }
+    try {
+      const verifyRes = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret: secretKey,
+          response: recaptchaToken,
+        }),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyData.success) {
+        return res.status(400).json({ error: "reCAPTCHA verification failed. Please try again." });
+      }
+    } catch {
+      return res.status(500).json({ error: "Could not verify reCAPTCHA. Please try again." });
+    }
+  }
+
+  // 2. Validate email format and MX records
   const cleanEmail = String(email).trim();
   const valid = await isValidEmail(cleanEmail);
   if (!valid) {
@@ -61,7 +86,7 @@ export default async function handler(req, res) {
   const ghanaTime = now.toLocaleString("en-US", { ...timeOpts, timeZone: "Africa/Accra" });
   const utahTime = now.toLocaleString("en-US", { ...timeOpts, timeZone: "America/Denver" });
 
-  // 1. Send Telegram alert
+  // 3. Send Telegram alert
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (token && chatId) {
@@ -91,7 +116,7 @@ export default async function handler(req, res) {
     }).catch(() => {});
   }
 
-  // 2. Send email + auto-reply via Purelymail SMTP
+  // 4. Send email + auto-reply via Purelymail SMTP (no em dashes)
   const smtpUser = process.env.PURELYMAIL_USER;
   const smtpPass = process.env.PURELYMAIL_PASS;
 

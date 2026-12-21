@@ -41,7 +41,7 @@ export default async function handler(req, res) {
   const utahTime = now.toLocaleString("en-US", { ...timeOpts, timeZone: "America/Denver" });
 
   const text = [
-    `👀 New Visit — DAHMSLAW`,
+    `👀 New Visit - DAHMSLAW`,
     ``,
     `📍 Location: ${flag} ${city}${region ? `, ${region}` : ""}, ${country}`,
     `🌐 IP: ${ip}`,
