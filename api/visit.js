@@ -1,3 +1,10 @@
+function countryFlag(code) {
+  if (!code || code.length !== 2 || code === "Unknown") return "🌍";
+  return code
+    .toUpperCase()
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -18,17 +25,32 @@ export default async function handler(req, res) {
   const city = decodeURIComponent(req.headers["x-vercel-ip-city"] || "Unknown");
   const region = req.headers["x-vercel-ip-country-region"] || "";
   const country = req.headers["x-vercel-ip-country"] || "Unknown";
+  const flag = countryFlag(country);
   const { page = "/", referrer = "Direct" } = req.body || {};
-  const time = new Date().toLocaleString("en-US", { timeZone: "America/Denver" });
+
+  const now = new Date();
+  const timeOpts = {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  };
+  const ghanaTime = now.toLocaleString("en-US", { ...timeOpts, timeZone: "Africa/Accra" });
+  const utahTime = now.toLocaleString("en-US", { ...timeOpts, timeZone: "America/Denver" });
 
   const text = [
-    "👀 New Visit — DAHMSLAW",
-    `IP: ${ip}`,
-    `Location: ${city}${region ? `, ${region}` : ""}, ${country}`,
-    `Page: ${page}`,
-    `Referrer: ${referrer || "Direct"}`,
-    `Time (Utah): ${time}`,
-    `Device: ${ua.slice(0, 120)}`,
+    `👀 New Visit — DAHMSLAW`,
+    ``,
+    `📍 Location: ${flag} ${city}${region ? `, ${region}` : ""}, ${country}`,
+    `🌐 IP: ${ip}`,
+    `📄 Page: ${page}`,
+    `🔗 Referrer: ${referrer || "Direct"}`,
+    `📱 Device: ${ua.slice(0, 120)}`,
+    ``,
+    `🇬🇭 Ghana: ${ghanaTime}`,
+    `🇺🇸 Utah:  ${utahTime}`,
   ].join("\n");
 
   try {

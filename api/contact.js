@@ -1,5 +1,12 @@
 import nodemailer from "nodemailer";
 
+function countryFlag(code) {
+  if (!code || code.length !== 2 || code === "Unknown") return "🌍";
+  return code
+    .toUpperCase()
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -20,21 +27,38 @@ export default async function handler(req, res) {
   const city = decodeURIComponent(req.headers["x-vercel-ip-city"] || "Unknown");
   const region = req.headers["x-vercel-ip-country-region"] || "";
   const country = req.headers["x-vercel-ip-country"] || "Unknown";
-  const time = new Date().toLocaleString("en-US", { timeZone: "America/Denver" });
+  const flag = countryFlag(country);
+
+  const now = new Date();
+  const timeOpts = {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  };
+  const ghanaTime = now.toLocaleString("en-US", { ...timeOpts, timeZone: "Africa/Accra" });
+  const utahTime = now.toLocaleString("en-US", { ...timeOpts, timeZone: "America/Denver" });
 
   // 1. Send Telegram alert
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (token && chatId) {
     const tgText = [
-      "📩 *New Enquiry — DAHMSLAW*",
-      `*Name:* ${name}`,
-      `*Email:* ${email}`,
-      `*Subject:* ${subject || "Website Enquiry"}`,
-      `*Message:*\n${message}`,
-      "",
-      `*IP:* \`${ip}\` (${city}${region ? `, ${region}` : ""}, ${country})`,
-      `*Time (Utah):* ${time}`,
+      `📩 New Enquiry — DAHMSLAW`,
+      ``,
+      `👤 Name: ${name}`,
+      `✉️ Email: ${email}`,
+      `📌 Subject: ${subject || "Website Enquiry"}`,
+      ``,
+      `💬 Message:`,
+      `${message}`,
+      ``,
+      `📍 Location: ${flag} ${city}${region ? `, ${region}` : ""}, ${country}`,
+      `🌐 IP: ${ip}`,
+      `🇬🇭 Ghana: ${ghanaTime}`,
+      `🇺🇸 Utah:  ${utahTime}`,
     ].join("\n");
 
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -43,7 +67,6 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         chat_id: chatId,
         text: tgText,
-        parse_mode: "Markdown",
       }),
     }).catch(() => {});
   }
@@ -63,16 +86,14 @@ export default async function handler(req, res) {
       },
     });
 
-    // Notify firm inbox
     await transporter.sendMail({
       from: `"DAHMSLAW Website" <${smtpUser}>`,
       to: "info@dahmslaw.com",
       replyTo: email,
       subject: subject ? `[DAHMSLAW] ${subject}` : `Website Enquiry — ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\nIP: ${ip} (${city}, ${country})\n\n${message}`,
+      text: `Name: ${name}\nEmail: ${email}\nLocation: ${city}, ${country}\nIP: ${ip}\n\n${message}`,
     });
 
-    // Auto-reply to visitor
     await transporter.sendMail({
       from: `"DAHMSLAW" <info@dahmslaw.com>`,
       to: email,
