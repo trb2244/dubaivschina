@@ -22,25 +22,28 @@ export default async function handler(req, res) {
   const time = new Date().toLocaleString("en-US", { timeZone: "America/Denver" });
 
   const text = [
-    "👀 *New Visit — DAHMSLAW*",
-    `*IP:* \`${ip}\``,
-    `*Location:* ${city}${region ? `, ${region}` : ""}, ${country}`,
-    `*Page:* ${page}`,
-    `*Referrer:* ${referrer || "Direct"}`,
-    `*Time (Utah):* ${time}`,
-    `*Device:* ${ua.slice(0, 120)}`,
+    "👀 New Visit — DAHMSLAW",
+    `IP: ${ip}`,
+    `Location: ${city}${region ? `, ${region}` : ""}, ${country}`,
+    `Page: ${page}`,
+    `Referrer: ${referrer || "Direct"}`,
+    `Time (Utah): ${time}`,
+    `Device: ${ua.slice(0, 120)}`,
   ].join("\n");
 
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
         text,
-        parse_mode: "Markdown",
       }),
     });
+    const tgData = await tgRes.json();
+    if (!tgRes.ok) {
+      return res.status(502).json({ error: "Telegram API error", details: tgData });
+    }
     return res.status(200).json({ ok: true });
   } catch (err) {
     return res.status(500).json({ error: "Failed to notify Telegram" });
