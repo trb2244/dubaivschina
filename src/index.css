@@ -1,26 +1,2 @@
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
-/* Slightly larger, more readable contact form typography */
-.am2-form label {
-  font-size: 0.85rem !important;
-  letter-spacing: 0.08em;
-}
-
-.am2-form input,
-.am2-form textarea {
-  font-size: 1rem !important;
-  line-height: 1.5;
-  padding: 0.85rem 1rem;
-}
-
-.am2-form button[type="submit"] {
-  font-size: 0.9rem !important;
-}
-
-.am2-form p,
-.am2-form small,
-.am2-form .form-note,
-.am2-form .form-status {
-  font-size: 0.9rem !important;
-  line-height: 1.5;
-}
