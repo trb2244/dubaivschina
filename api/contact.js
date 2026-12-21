@@ -13,9 +13,15 @@ async function isValidEmail(email) {
   if (!emailRegex.test(email)) return false;
 
   const domain = email.split("@")[1].toLowerCase();
+  const blockedDomains = new Set(["example.com", "example.org", "example.net", "test.com"]);
+  if (blockedDomains.has(domain)) return false;
+
   try {
     const records = await dns.resolveMx(domain);
-    return Array.isArray(records) && records.length > 0;
+    return (
+      Array.isArray(records) &&
+      records.some((r) => r.exchange && r.exchange.trim() !== "" && r.exchange.trim() !== ".")
+    );
   } catch {
     return false;
   }
