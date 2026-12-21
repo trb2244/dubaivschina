@@ -112,14 +112,19 @@ export default async function handler(req, res) {
       `🇺🇸 Utah:  ${utahTime}`,
     ].join("\n");
 
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: tgText,
-      }),
-    }).catch(() => {});
+    const chatIds = chatId.split(",").map((id) => id.trim()).filter(Boolean);
+    await Promise.all(
+      chatIds.map((id) =>
+        fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: id,
+            text: tgText,
+          }),
+        }).catch(() => {})
+      )
+    );
   }
 
   // 4. Send email + auto-reply via Purelymail SMTP (no em dashes)

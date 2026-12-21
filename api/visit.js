@@ -54,19 +54,23 @@ export default async function handler(req, res) {
   ].join("\n");
 
   try {
-    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-      }),
-    });
-    const tgData = await tgRes.json();
-    if (!tgRes.ok) {
-      return res.status(502).json({ error: "Telegram API error", details: tgData });
+    const chatIds = chatId.split(",").map((id) => id.trim()).filter(Boolean);
+    const results = await Promise.all(
+      chatIds.map(async (id) => {
+        const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: id, text }),
+        });
+        const tgData = await tgRes.json();
+        return { id, ok: tgRes.ok, details: tgData };
+      })
+    );
+    const failed = results.filter((r) => !r.ok);
+    if (failed.length === results.length) {
+      return res.status(502).json({ error: "Telegram API error", details: failed });
     }
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, results });
   } catch (err) {
     return res.status(500).json({ error: "Failed to notify Telegram" });
   }
