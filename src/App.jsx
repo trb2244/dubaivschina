@@ -148,6 +148,8 @@ export default function App() {
   const [statsVisible, setStatsVisible] = useState(false);
   const [counts, setCounts] = useState([0, 0, 0]);
   const statsRef = useRef(null);
+  const recaptchaRef = useRef(null);
+  const recaptchaWidgetId = useRef(null);
 
   // Notify Telegram once per browser session via Vercel serverless function
   useEffect(() => {
@@ -303,6 +305,25 @@ export default function App() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  // Explicitly render Google reCAPTCHA v2 checkbox
+  useEffect(() => {
+    const renderWidget = () => {
+      if (!recaptchaRef.current || recaptchaWidgetId.current !== null) return;
+      if (window.grecaptcha && typeof window.grecaptcha.render === "function") {
+        recaptchaWidgetId.current = window.grecaptcha.render(recaptchaRef.current, {
+          sitekey: "6LffVE0uAAAAAKaolzZG72nn-A-rD9w4KQZ7UZSE",
+        });
+      }
+    };
+    const timer = setInterval(() => {
+      if (window.grecaptcha && typeof window.grecaptcha.render === "function") {
+        renderWidget();
+        clearInterval(timer);
+      }
+    }, 300);
+    return () => clearInterval(timer);
+  }, []);
+
   const scrollToSection = (e, targetId) => {
     e.preventDefault();
     setMenuOpen(false);
@@ -345,7 +366,7 @@ export default function App() {
           subject,
           message,
           company,
-          recaptchaToken: window.grecaptcha ? window.grecaptcha.getResponse() : "",
+          recaptchaToken: recaptchaWidgetId.current !== null && window.grecaptcha ? window.grecaptcha.getResponse(recaptchaWidgetId.current) : "",
         }),
       });
 
@@ -358,7 +379,7 @@ export default function App() {
       }
 
       form.reset();
-      if (window.grecaptcha) window.grecaptcha.reset();
+      if (recaptchaWidgetId.current !== null && window.grecaptcha) window.grecaptcha.reset(recaptchaWidgetId.current);
       setNotice({
         type: "success",
         text: "Your enquiry has been sent directly to DAHMSLAW. Our counsel will respond shortly.",
@@ -1469,7 +1490,7 @@ export default function App() {
                 required
               />
             </div>
-            <div className="g-recaptcha" data-sitekey="6LffVE0uAAAAAKaolzZG72nn-A-rD9w4KQZ7UZSE" />
+            <div ref={recaptchaRef} />
             <button className="am2-button" type="submit" disabled={sending}>
               {sending ? "Sending enquiry..." : "Send an email enquiry"} <ArrowUpRight size={14} />
             </button>
