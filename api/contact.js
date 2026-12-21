@@ -1,3 +1,4 @@
+import dns from "dns/promises";
 import nodemailer from "nodemailer";
 
 function countryFlag(code) {
@@ -7,6 +8,19 @@ function countryFlag(code) {
     .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
 }
 
+async function isValidEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (!emailRegex.test(email)) return false;
+
+  const domain = email.split("@")[1].toLowerCase();
+  try {
+    const records = await dns.resolveMx(domain);
+    return Array.isArray(records) && records.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -14,13 +28,19 @@ export default async function handler(req, res) {
 
   const { name, email, subject, message, company } = req.body || {};
 
-  // Honeypot spam trap — bots fill hidden fields, humans leave it blank
+  // Honeypot spam trap
   if (company) {
     return res.status(200).json({ ok: true });
   }
 
   if (!name || !email || !message) {
-    return res.status(400).json({ error: "Missing required fields" });
+    return res.status(400).json({ error: "Missing required fields." });
+  }
+
+  const cleanEmail = String(email).trim();
+  const valid = await isValidEmail(cleanEmail);
+  if (!valid) {
+    return res.status(400).json({ error: "Please enter a valid email address that can receive mail." });
   }
 
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "Unknown";
@@ -46,10 +66,10 @@ export default async function handler(req, res) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (token && chatId) {
     const tgText = [
-      `📩 New Enquiry — DAHMSLAW`,
+      `📩 New Enquiry - DAHMSLAW`,
       ``,
       `👤 Name: ${name}`,
-      `✉️ Email: ${email}`,
+      `✉️ Email: ${cleanEmail}`,
       `📌 Subject: ${subject || "Website Enquiry"}`,
       ``,
       `💬 Message:`,
@@ -89,15 +109,15 @@ export default async function handler(req, res) {
     await transporter.sendMail({
       from: `"DAHMSLAW Website" <${smtpUser}>`,
       to: "info@dahmslaw.com",
-      replyTo: email,
-      subject: subject ? `[DAHMSLAW] ${subject}` : `Website Enquiry — ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\nLocation: ${city}, ${country}\nIP: ${ip}\n\n${message}`,
+      replyTo: cleanEmail,
+      subject: subject ? `[DAHMSLAW] ${subject}` : `Website Enquiry - ${name}`,
+      text: `Name: ${name}\nEmail: ${cleanEmail}\nLocation: ${city}, ${country}\nIP: ${ip}\n\n${message}`,
     });
 
     await transporter.sendMail({
       from: `"DAHMSLAW" <noreply@dahmslaw.com>`,
-      to: email,
-      subject: "We have received your enquiry — DAHMSLAW",
+      to: cleanEmail,
+      subject: "We have received your enquiry - DAHMSLAW",
       text: [
         `Dear ${name},`,
         "",
@@ -110,7 +130,7 @@ export default async function handler(req, res) {
         "3946 W 8700 S, West Jordan, UT 84088",
         "https://dahmslaw.com",
         "",
-        "This is an automated message — please do not reply directly to this email. For urgent follow-ups, write to info@dahmslaw.com.",
+        "This is an automated message. Please do not reply directly to this email. For urgent follow-ups, write to info@dahmslaw.com.",
       ].join("\n"),
     });
   }
