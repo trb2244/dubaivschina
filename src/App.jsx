@@ -349,7 +349,11 @@ export default function App() {
       });
 
       if (!response.ok) {
-        throw new Error("Delivery failed");
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(
+          errData.error ||
+            "Unable to send right now. Please try again or email info@dahmslaw.com directly."
+        );
       }
 
       form.reset();
@@ -357,10 +361,12 @@ export default function App() {
         type: "success",
         text: "Your enquiry has been sent directly to DAHMSLAW. Our counsel will respond shortly.",
       });
-    } catch {
+    } catch (err) {
       setNotice({
         type: "error",
-        text: "Unable to send right now. Please try again or email info@dahmslaw.com directly.",
+        text:
+          err.message ||
+          "Unable to send right now. Please try again or email info@dahmslaw.com directly.",
       });
     } finally {
       setSending(false);
