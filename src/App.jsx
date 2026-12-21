@@ -149,6 +149,20 @@ export default function App() {
   const [counts, setCounts] = useState([0, 0, 0]);
   const statsRef = useRef(null);
 
+  // Notify Telegram once per browser session via Vercel serverless function
+  useEffect(() => {
+    if (sessionStorage.getItem("dahms_visited")) return;
+    sessionStorage.setItem("dahms_visited", "1");
+    fetch("/api/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        page: window.location.pathname,
+        referrer: document.referrer || "Direct",
+      }),
+    }).catch(() => {});
+  }, []);
+
   // Decode landing1 first at full bandwidth, then stagger slides 2-4 quietly
   useEffect(() => {
     let cancelled = false;
@@ -318,20 +332,19 @@ export default function App() {
     setNotice({ type: "", text: "" });
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const company = String(data.get("company") || "").trim();
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "983d0aea-b20a-47e9-9b6a-b6be271f9ce4",
-          from_name: "DAHMSLAW Website",
           name,
           email,
-          replyto: email,
-          subject: subject ? `[DAHMSLAW] ${subject}` : "Website Enquiry — DAHMSLAW",
+          subject,
           message,
+          company,
         }),
       });
 
@@ -1397,6 +1410,14 @@ export default function App() {
             </div>
           </div>
           <form className="am2-form" onSubmit={handleBrief}>
+            <input
+              type="text"
+              name="company"
+              tabIndex={-1}
+              autoComplete="off"
+              style={{ display: "none" }}
+              aria-hidden="true"
+            />
             <div className="am2-form-row">
               <div className="am2-field">
                 <label htmlFor="am2-name">Full name</label>
