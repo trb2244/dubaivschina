@@ -345,6 +345,7 @@ export default function App() {
           subject,
           message,
           company,
+          recaptchaToken: window.grecaptcha ? window.grecaptcha.getResponse() : "",
         }),
       });
 
@@ -357,6 +358,7 @@ export default function App() {
       }
 
       form.reset();
+      if (window.grecaptcha) window.grecaptcha.reset();
       setNotice({
         type: "success",
         text: "Your enquiry has been sent directly to DAHMSLAW. Our counsel will respond shortly.",
@@ -1467,6 +1469,7 @@ export default function App() {
                 required
               />
             </div>
+            <div className="g-recaptcha" data-sitekey="6LffVE0uAAAAAKaolzZG72nn-A-rD9w4KQZ7UZSE" />
             <button className="am2-button" type="submit" disabled={sending}>
               {sending ? "Sending enquiry..." : "Send an email enquiry"} <ArrowUpRight size={14} />
             </button>
