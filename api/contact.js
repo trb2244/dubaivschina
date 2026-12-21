@@ -95,7 +95,7 @@ export default async function handler(req, res) {
     });
 
     await transporter.sendMail({
-      from: `"DAHMSLAW" <info@dahmslaw.com>`,
+      from: `"DAHMSLAW" <noreply@dahmslaw.com>`,
       to: email,
       subject: "We have received your enquiry — DAHMSLAW",
       text: [
@@ -109,6 +109,8 @@ export default async function handler(req, res) {
         "DAHMSLAW",
         "3946 W 8700 S, West Jordan, UT 84088",
         "https://dahmslaw.com",
+        "",
+        "This is an automated message — please do not reply directly to this email. For urgent follow-ups, write to info@dahmslaw.com.",
       ].join("\n"),
     });
   }
